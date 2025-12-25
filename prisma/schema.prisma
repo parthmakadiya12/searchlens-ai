@@ -1,0 +1,233 @@
+// Prisma schema for echoLens AI Search Analytics
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Organization/Team
+model Organization {
+  id            String    @id @default(cuid())
+  name          String
+  slug          String    @unique // URL-friendly identifier
+  subscriptionTier SubscriptionTier @default(TRIAL)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  users         User[]
+  projects      Project[]
+  apiKeys       ApiKey[]
+
+  @@index([slug])
+}
+
+enum SubscriptionTier {
+  TRIAL
+  STARTER
+  ENTERPRISE
+}
+
+enum UserRole {
+  OWNER
+  ADMIN
+  MEMBER
+}
+
+// User accounts
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  passwordHash  String
+  name          String?
+  orgId         String
+  role          UserRole  @default(MEMBER)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  organization  Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+  @@index([email])
+  @@index([orgId])
+}
+
+// API Keys for AI providers (encrypted)
+model ApiKey {
+  id            String    @id @default(cuid())
+  orgId         String
+  provider      AiProvider
+  encryptedKey  String    // AES-256 encrypted
+  name          String?   // User-friendly name
+  isActive      Boolean   @default(true)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  organization  Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+  @@unique([orgId, provider])
+  @@index([orgId])
+}
+
+enum AiProvider {
+  OPENAI
+  ANTHROPIC
+  PERPLEXITY
+  GEMINI
+}
+
+// Brand/Workspace
+model Project {
+  id            String    @id @default(cuid())
+  orgId         String
+  name          String
+  domain        String?   // Brand website domain
+  brandKeywords String[]  // Keywords to track for this brand
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  organization  Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  prompts       Prompt[]
+  competitors   Competitor[]
+
+  @@index([orgId])
+}
+
+// User-defined prompts/questions
+model Prompt {
+  id            String    @id @default(cuid())
+  projectId     String
+  text          String    @db.Text
+  tags          String[]  // e.g., ["awareness", "purchase", "US"]
+  aiModels      AiProvider[] // Which models to run against
+  frequency     PromptFrequency @default(DAILY)
+  isActive      Boolean   @default(true)
+  region        String?   // Target region/location (e.g., "US", "UK", "Global")
+  enableWebSearch Boolean @default(false) // Enable web search for real-time results
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  project       Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  runs          PromptRun[]
+
+  @@index([projectId])
+  @@index([isActive])
+}
+
+enum PromptFrequency {
+  DAILY
+  WEEKLY
+  MANUAL
+}
+
+// Execution record for a prompt
+model PromptRun {
+  id            String    @id @default(cuid())
+  promptId      String
+  aiModel       AiProvider
+  status        RunStatus @default(PENDING)
+  startedAt     DateTime?
+  completedAt   DateTime?
+  errorMessage  String?   @db.Text
+  createdAt     DateTime  @default(now())
+
+  prompt        Prompt    @relation(fields: [promptId], references: [id], onDelete: Cascade)
+  results       PromptResult[]
+
+  @@index([promptId])
+  @@index([status])
+  @@index([createdAt])
+}
+
+enum RunStatus {
+  PENDING
+  RUNNING
+  COMPLETED
+  FAILED
+}
+
+// AI response and extracted data
+model PromptResult {
+  id            String    @id @default(cuid())
+  runId         String
+  responseText  String    @db.Text
+  summary       String?   @db.Text  // AI-generated summary for trend analysis
+
+  // Brand visibility metrics
+  brandMentioned Boolean  @default(false)
+  brandPosition Float?   // 0-1 scale, 0 = top of response
+  sentiment     Sentiment?
+
+  // Metadata
+  responseLength Int
+  modelVersion  String?
+  createdAt     DateTime  @default(now())
+
+  run           PromptRun @relation(fields: [runId], references: [id], onDelete: Cascade)
+  citations     Citation[]
+  competitorMentions CompetitorMention[]
+
+  @@index([runId])
+  @@index([brandMentioned])
+  @@index([createdAt])
+}
+
+enum Sentiment {
+  POSITIVE
+  NEUTRAL
+  NEGATIVE
+}
+
+// Sources cited in AI responses
+model Citation {
+  id            String    @id @default(cuid())
+  resultId      String
+  url           String
+  domain        String
+  title         String?
+  position      Int       // Position in citation list
+  snippet       String?   @db.Text
+  createdAt     DateTime  @default(now())
+
+  result        PromptResult @relation(fields: [resultId], references: [id], onDelete: Cascade)
+
+  @@index([resultId])
+  @@index([domain])
+}
+
+// Competitor brands to track
+model Competitor {
+  id            String    @id @default(cuid())
+  projectId     String
+  name          String
+  domain        String?
+  keywords      String[]  // Keywords to track for this competitor
+  isActive      Boolean   @default(true)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  project       Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  mentions      CompetitorMention[]
+
+  @@index([projectId])
+  @@index([isActive])
+}
+
+// Competitor mentions in results
+model CompetitorMention {
+  id            String    @id @default(cuid())
+  resultId      String
+  competitorId  String
+  mentioned     Boolean   @default(false)
+  position      Float?    // 0-1 scale
+  sentiment     Sentiment?
+  createdAt     DateTime  @default(now())
+
+  result        PromptResult @relation(fields: [resultId], references: [id], onDelete: Cascade)
+  competitor    Competitor @relation(fields: [competitorId], references: [id], onDelete: Cascade)
+
+  @@index([resultId])
+  @@index([competitorId])
+}
