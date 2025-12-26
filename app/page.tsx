@@ -9,7 +9,7 @@ export default function HomePage() {
         <nav className="flex items-center justify-between">
           <div className="flex items-center space-x-2">
             <Search className="h-8 w-8 text-blue-600" />
-            <span className="text-2xl font-bold text-gray-900">echoLens</span>
+            <span className="text-2xl font-bold text-gray-900">SearchLens AI</span>
           </div>
           <div className="flex items-center space-x-4">
             <Link
@@ -123,10 +123,10 @@ export default function HomePage() {
         <div className="flex items-center justify-between text-gray-600 text-sm">
           <div className="flex items-center space-x-2">
             <Search className="h-5 w-5 text-blue-600" />
-            <span className="font-semibold">echoLens</span>
+            <span className="font-semibold">SearchLens AI</span>
           </div>
           <div>
-            © {new Date().getFullYear()} echoLens. All rights reserved.
+            © {new Date().getFullYear()} SearchLens AI. All rights reserved.
           </div>
         </div>
       </footer>

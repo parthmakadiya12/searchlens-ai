@@ -164,7 +164,7 @@ export default async function DashboardPage() {
       {projectsCount === 0 && (
         <Card>
           <CardHeader>
-            <CardTitle>Get Started with echoLens</CardTitle>
+            <CardTitle>Get Started with SearchLens AI</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="space-y-2">

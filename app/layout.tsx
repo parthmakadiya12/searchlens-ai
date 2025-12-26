@@ -6,7 +6,7 @@ import { AuthProvider } from "@/components/providers/session-provider";
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "echoLens - AI Search Analytics",
+  title: "SearchLens AI - AI Search Analytics",
   description: "Track your brand visibility, positioning, and sentiment across AI search platforms",
 };
 

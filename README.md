@@ -1,4 +1,4 @@
-# echoLens - AI Search Analytics Platform
+# SearchLens AI - AI Search Analytics Platform
 
 Track your brand's visibility, positioning, and sentiment across AI-powered search platforms like ChatGPT, Claude, and Perplexity.
 
@@ -35,7 +35,7 @@ Track your brand's visibility, positioning, and sentiment across AI-powered sear
 1. **Clone the repository**
 
    ```bash
-   cd echolens-ai
+   cd searchlens-ai
    ```
 
 2. **Install dependencies**
@@ -61,9 +61,9 @@ Track your brand's visibility, positioning, and sentiment across AI-powered sear
 
    ```bash
    # If the database doesn't exist yet, create it locally (replace name if needed)
-   createdb echolens
+   createdb searchlens
    # or (alternative)
-   psql -h localhost -p 5432 -d postgres -c "CREATE DATABASE echolens;"
+   psql -h localhost -p 5432 -d postgres -c "CREATE DATABASE searchlens;"
 
    # Then push Prisma schema to the database
    npm run db:push
@@ -102,7 +102,7 @@ Track your brand's visibility, positioning, and sentiment across AI-powered sear
 ## Project Structure
 
 ```
-echolens-ai/
+searchlens-ai/
 ├── app/                    # Next.js App Router
 │   ├── (auth)/            # Authentication pages
 │   ├── dashboard/         # Main dashboard

@@ -65,7 +65,7 @@ export default function DashboardNav({ user }: DashboardNavProps) {
             onClick={() => setMobileMenuOpen(false)}
           >
             <Search className="h-6 w-6 text-blue-600" />
-            <span className="text-xl font-bold text-gray-900">echoLens</span>
+            <span className="text-xl font-bold text-gray-900">SearchLens AI</span>
           </Link>
 
           {/* Desktop Navigation - Compact */}

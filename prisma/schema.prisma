@@ -1,4 +1,4 @@
-// Prisma schema for echoLens AI Search Analytics
+// Prisma schema for SearchLens AI - AI Search Analytics
 
 generator client {
   provider = "prisma-client-js"
