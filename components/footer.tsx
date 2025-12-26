@@ -5,7 +5,7 @@ import { CookieSettingsButton } from './cookie-settings-button';
 export function Footer() {
   return (
     <footer className="container mx-auto px-4 py-8 mt-20 border-t border-gray-200">
-      <div className="grid md:grid-cols-3 gap-8 mb-6">
+      <div className="grid md:grid-cols-4 gap-8 mb-6">
         <div>
           <div className="flex items-center space-x-2 mb-4">
             <Search className="h-5 w-5 text-blue-600" />
@@ -14,6 +14,27 @@ export function Footer() {
           <p className="text-sm text-gray-600">
             Track your brand visibility and positioning across AI search platforms.
           </p>
+        </div>
+
+        <div>
+          <h3 className="font-semibold text-gray-900 mb-3">Resources</h3>
+          <ul className="space-y-2">
+            <li>
+              <Link href="/blog" className="text-sm text-gray-600 hover:text-gray-900">
+                Blog
+              </Link>
+            </li>
+            <li>
+              <Link href="/blog/what-is-geo-generative-engine-optimization" className="text-sm text-gray-600 hover:text-gray-900">
+                What is GEO?
+              </Link>
+            </li>
+            <li>
+              <Link href="/blog/how-to-track-brand-mentions-ai-search" className="text-sm text-gray-600 hover:text-gray-900">
+                Brand Tracking Guide
+              </Link>
+            </li>
+          </ul>
         </div>
 
         <div>

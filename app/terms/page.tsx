@@ -1,4 +1,13 @@
 import Link from 'next/link';
+import { Metadata } from "next";
+import { constructMetadata } from "@/lib/seo-config";
+
+export const metadata: Metadata = constructMetadata({
+  title: "Terms of Service - SearchLens AI",
+  description: "Read SearchLens AI's terms of service to understand the rules and guidelines for using our AI search analytics platform.",
+  canonicalUrl: "/terms",
+  keywords: ["terms of service", "terms and conditions", "user agreement"],
+});
 
 export default function TermsPage() {
   return (

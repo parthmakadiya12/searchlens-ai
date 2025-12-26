@@ -1,4 +1,13 @@
 import Link from "next/link";
+import { Metadata } from "next";
+import { constructMetadata } from "@/lib/seo-config";
+
+export const metadata: Metadata = constructMetadata({
+  title: "Privacy Policy - SearchLens AI",
+  description: "Read SearchLens AI's privacy policy to understand how we collect, use, and protect your data. GDPR and CCPA compliant.",
+  canonicalUrl: "/privacy-policy",
+  keywords: ["privacy policy", "data protection", "GDPR", "CCPA"],
+});
 
 export default function PrivacyPolicyPage() {
   return (
