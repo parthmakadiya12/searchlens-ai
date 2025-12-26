@@ -2,6 +2,7 @@ import OpenAI from 'openai';
 import Anthropic from '@anthropic-ai/sdk';
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import crypto from 'crypto';
+import { performWebSearch, formatSearchResults, extractCitations } from './search';
 
 // Encryption/Decryption utilities
 const ALGORITHM = 'aes-256-cbc';
@@ -44,16 +45,32 @@ export async function executeOpenAIPrompt(
 ): Promise<AIResponse> {
   const client = new OpenAI({ apiKey });
 
-  // Add web search instruction if enabled
-  const systemMessage = enableWebSearch
-    ? 'You are a helpful assistant with access to current information. Provide up-to-date, accurate responses based on recent data and events.'
-    : 'You are a helpful assistant.';
+  let citations: Array<{ url: string; title?: string; snippet?: string }> = [];
+  let enhancedPrompt = prompt;
+
+  // Perform web search if enabled
+  if (enableWebSearch) {
+    try {
+      console.log('Performing web search for OpenAI...');
+      const searchResults = await performWebSearch(prompt);
+      const searchContext = formatSearchResults(searchResults);
+      citations = extractCitations(searchResults);
+
+      enhancedPrompt = `${searchContext}\n\nUser Question: ${prompt}`;
+      console.log(`Web search completed. Found ${citations.length} sources.`);
+    } catch (error) {
+      console.error('Web search failed for OpenAI, proceeding without search:', error);
+      // Continue without search if it fails
+    }
+  }
+
+  const systemMessage = 'You are a helpful assistant. When web search results are provided, use them to give accurate, current information and cite sources using [1], [2], etc.';
 
   const response = await client.chat.completions.create({
     model: 'gpt-4-turbo-preview',
     messages: [
       { role: 'system', content: systemMessage },
-      { role: 'user', content: prompt }
+      { role: 'user', content: enhancedPrompt }
     ],
     temperature: 0.7,
   });
@@ -61,6 +78,7 @@ export async function executeOpenAIPrompt(
   return {
     text: response.choices[0]?.message?.content || '',
     modelVersion: response.model,
+    citations,
   };
 }
 
@@ -72,22 +90,35 @@ export async function executeAnthropicPrompt(
 ): Promise<AIResponse> {
   const client = new Anthropic({ apiKey });
 
-  // Add web search instruction if enabled
-  const systemPrompt = enableWebSearch
-    ? 'You are Claude, an AI assistant with access to current information. Provide up-to-date, accurate responses based on recent data and events.'
-    : undefined;
+  let citations: Array<{ url: string; title?: string; snippet?: string }> = [];
+  let enhancedPrompt = prompt;
 
-  const messages: any[] = [{ role: 'user', content: prompt }];
+  // Perform web search if enabled
+  if (enableWebSearch) {
+    try {
+      console.log('Performing web search for Anthropic...');
+      const searchResults = await performWebSearch(prompt);
+      const searchContext = formatSearchResults(searchResults);
+      citations = extractCitations(searchResults);
+
+      enhancedPrompt = `${searchContext}\n\nUser Question: ${prompt}`;
+      console.log(`Web search completed. Found ${citations.length} sources.`);
+    } catch (error) {
+      console.error('Web search failed for Anthropic, proceeding without search:', error);
+      // Continue without search if it fails
+    }
+  }
+
+  const systemPrompt = 'You are Claude, an AI assistant. When web search results are provided, use them to give accurate, current information and cite sources using [1], [2], etc.';
+
+  const messages: any[] = [{ role: 'user', content: enhancedPrompt }];
 
   const requestParams: any = {
     model: 'claude-sonnet-4-20250514',
     max_tokens: 8192,
     messages,
+    system: systemPrompt,
   };
-
-  if (systemPrompt) {
-    requestParams.system = systemPrompt;
-  }
 
   const response = await client.messages.create(requestParams);
 
@@ -96,6 +127,7 @@ export async function executeAnthropicPrompt(
   return {
     text: textContent && textContent.type === 'text' ? textContent.text : '',
     modelVersion: response.model,
+    citations,
   };
 }
 
@@ -166,18 +198,33 @@ export async function executeGeminiPrompt(
   const genAI = new GoogleGenerativeAI(apiKey);
   const model = genAI.getGenerativeModel({ model: 'gemini-1.5-pro' });
 
-  // Add web search instruction if enabled
-  const enhancedPrompt = enableWebSearch
-    ? `[You have access to current information and should provide up-to-date responses]\n\n${prompt}`
-    : prompt;
+  let citations: Array<{ url: string; title?: string; snippet?: string }> = [];
+  let enhancedPrompt = prompt;
+
+  // Perform web search if enabled
+  if (enableWebSearch) {
+    try {
+      console.log('Performing web search for Gemini...');
+      const searchResults = await performWebSearch(prompt);
+      const searchContext = formatSearchResults(searchResults);
+      citations = extractCitations(searchResults);
+
+      enhancedPrompt = `${searchContext}\n\nUser Question: ${prompt}\n\nPlease use the web search results above to provide accurate, current information and cite sources using [1], [2], etc.`;
+      console.log(`Web search completed. Found ${citations.length} sources.`);
+    } catch (error) {
+      console.error('Web search failed for Gemini, proceeding without search:', error);
+      // Continue without search if it fails
+    }
+  }
 
   const result = await model.generateContent(enhancedPrompt);
-  const response = await result.response;
+  const response = result.response;
   const text = response.text();
 
   return {
     text,
     modelVersion: 'gemini-1.5-pro',
+    citations,
   };
 }
 

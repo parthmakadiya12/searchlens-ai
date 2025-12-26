@@ -5,53 +5,68 @@ EchoLens AI supports web search functionality to get real-time, up-to-date infor
 
 ## Provider Support
 
-### ✅ **Perplexity AI** (Recommended for Web Search)
+### ✅ **Perplexity AI** (Native Web Search)
 - **Native Web Search**: Yes
 - **Citations**: Yes, automatically included
 - **Models**: `sonar-pro` (advanced search), `sonar` (lightweight)
 - **How it works**: Perplexity's search models have built-in web search. Citations are returned as URLs.
 - **Best for**: Real-time information, current events, fact-checking
 
-### ⚠️ **OpenAI (GPT-4)**
+### ✅ **OpenAI (GPT-4)** - Web Search via Tavily
 - **Native Web Search**: No
-- **Citations**: No
-- **Workaround**: Enhanced system prompt to encourage current information
-- **Limitation**: GPT-4's knowledge cutoff is April 2023. Web search checkbox adds instructions but doesn't actually search the web.
-- **Best for**: General knowledge, reasoning, creative tasks (without web search)
+- **Citations**: Yes, via Tavily Search API
+- **How it works**: Performs web search using Tavily API, then provides search results to GPT-4 as context
+- **Requirements**: Tavily API key (free tier: 1000 searches/month)
+- **Best for**: Analysis of current events with GPT-4's reasoning
 
-### ⚠️ **Anthropic (Claude Sonnet 4)**
+### ✅ **Anthropic (Claude Sonnet 4)** - Web Search via Tavily
 - **Native Web Search**: No
-- **Citations**: No
-- **Workaround**: Enhanced system prompt to encourage current information
-- **Limitation**: Claude's knowledge cutoff is early 2024. Web search checkbox adds instructions but doesn't actually search the web.
-- **Best for**: Analysis, writing, coding tasks (without web search)
+- **Citations**: Yes, via Tavily Search API
+- **How it works**: Performs web search using Tavily API, then provides search results to Claude as context
+- **Requirements**: Tavily API key (free tier: 1000 searches/month)
+- **Best for**: Deep analysis of current information with Claude's reasoning
 
-### ⚠️ **Google Gemini**
+### ✅ **Google Gemini** - Web Search via Tavily
 - **Native Web Search**: No (in API)
-- **Citations**: No
-- **Workaround**: Enhanced prompt context
-- **Limitation**: Gemini can access Google Search in Google AI Studio UI, but not via API currently.
-- **Best for**: Multimodal tasks, general knowledge (without web search)
+- **Citations**: Yes, via Tavily Search API
+- **How it works**: Performs web search using Tavily API, then provides search results to Gemini as context
+- **Requirements**: Tavily API key (free tier: 1000 searches/month)
+- **Best for**: Multimodal analysis with current information
+
+## Setup Requirements
+
+### 1. Get a Tavily API Key (Required for OpenAI/Claude/Gemini)
+1. Visit [tavily.com](https://tavily.com)
+2. Sign up for a free account
+3. Get your API key (free tier: 1000 searches/month)
+4. Add to your `.env` file:
+   ```bash
+   TAVILY_API_KEY="tvly-your-key-here"
+   ```
+
+### 2. Perplexity API Key (Optional, for native search)
+Perplexity has built-in search and doesn't require Tavily.
 
 ## How to Use Web Search
 
-### 1. Enable Web Search on Prompts
+### Method 1: Using Any Provider (OpenAI, Claude, Gemini, Perplexity)
 When creating or editing a prompt:
 1. Check the "Enable Web Search" checkbox
-2. This is most effective with **Perplexity AI**
+2. Select any AI model
+3. For OpenAI/Claude/Gemini: Requires Tavily API key in environment
+4. For Perplexity: Uses native search (no Tavily needed)
 
-### 2. Using Perplexity for Citations
-For best results with citations and web search:
-1. Add a Perplexity API key in Connectors
-2. Select Perplexity as an AI model for your prompt
-3. Enable web search
-4. Test the prompt
+### Method 2: Best Practices
+- **Perplexity**: Best for speed, native citations, no additional API needed
+- **GPT-4 + Tavily**: Best for complex reasoning on current events
+- **Claude + Tavily**: Best for detailed analysis of current information
+- **Gemini + Tavily**: Best for multimodal tasks with current data
 
 ### 3. Viewing Citations
 After running a prompt with web search:
 - Citations appear in the test results
 - View all sources at `/dashboard/sources`
-- Citations include URL, title (if available), and snippet
+- Citations include URL, title, and snippet
 
 ## Technical Details
 
@@ -83,15 +98,47 @@ After running a prompt with web search:
 }
 ```
 
+## How It Works Technically
+
+### Tavily Search Flow (OpenAI/Claude/Gemini)
+1. User enables web search on prompt
+2. System performs Tavily search with the prompt text
+3. Tavily returns 5 high-quality search results with:
+   - URL
+   - Title
+   - Content snippet
+   - Relevance score
+4. Results are formatted and injected into LLM context
+5. LLM responds using the search results
+6. Citations are extracted and saved to database
+
+### Perplexity Native Flow
+1. User enables web search on prompt
+2. Perplexity's online model performs web search internally
+3. Returns response with citations as URLs
+4. Citations are saved to database
+
 ## Debugging Web Search
 
 Check the server logs when testing prompts to see:
-- Whether citations were detected
-- How many citations were saved
-- Any errors in citation parsing
 
-Example log output:
+### For Tavily-powered search (OpenAI/Claude/Gemini):
 ```
+Performing web search for OpenAI...
+Web search completed. Found 5 sources.
+AI Response from OPENAI: {
+  textLength: 1234,
+  citationsCount: 5,
+  citations: [{ url: '...', title: '...', snippet: '...' }, ...]
+}
+Saving 5 citations for result abc123
+Successfully saved 5 citations
+```
+
+### For Perplexity:
+```
+Perplexity raw response: { ... }
+Extracted citations: [ { url: '...' }, ... ]
 AI Response from PERPLEXITY: {
   textLength: 1234,
   citationsCount: 5,

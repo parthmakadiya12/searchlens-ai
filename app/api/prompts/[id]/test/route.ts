@@ -231,6 +231,8 @@ export async function POST(
 
     // Track competitor mentions
     const competitors = prompt.project.competitors || [];
+    console.log(`[Tracking] Found ${competitors.length} competitors for project ${prompt.project.name}`);
+
     if (competitors.length > 0) {
       const competitorMentions = competitors.map((competitor) => {
         const competitorMentioned = competitor.keywords.some(keyword =>
@@ -250,6 +252,8 @@ export async function POST(
           }
         }
 
+        console.log(`[Tracking] Competitor "${competitor.name}": mentioned=${competitorMentioned}, position=${competitorPosition}`);
+
         return {
           resultId: promptResult.id,
           competitorId: competitor.id,
@@ -261,6 +265,7 @@ export async function POST(
       await prisma.competitorMention.createMany({
         data: competitorMentions,
       });
+      console.log(`[Tracking] Saved ${competitorMentions.length} competitor mentions`);
     }
 
     // Return test results
