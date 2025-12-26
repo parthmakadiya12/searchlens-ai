@@ -21,6 +21,7 @@ import {
   ChevronUp,
   History,
 } from 'lucide-react';
+import { Pagination } from '@/components/ui/pagination';
 import {
   Select,
   SelectContent,
@@ -120,6 +121,10 @@ export default function PromptsPage() {
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
   const [expandedPrompts, setExpandedPrompts] = useState<Set<string>>(new Set());
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [totalCount, setTotalCount] = useState(0);
+  const itemsPerPage = 10;
 
   const [formData, setFormData] = useState({
     projectId: '',
@@ -140,7 +145,7 @@ export default function PromptsPage() {
   useEffect(() => {
     fetchProjects();
     fetchPrompts();
-  }, []);
+  }, [currentPage]);
 
   const fetchProjects = async () => {
     try {
@@ -156,10 +161,13 @@ export default function PromptsPage() {
 
   const fetchPrompts = async () => {
     try {
-      const response = await fetch('/api/prompts');
+      setLoading(true);
+      const response = await fetch(`/api/prompts?page=${currentPage}&limit=${itemsPerPage}`);
       if (response.ok) {
         const data = await response.json();
         setPrompts(data.prompts);
+        setTotalPages(data.pagination.totalPages);
+        setTotalCount(data.pagination.totalCount);
       }
     } catch (err) {
       console.error('Failed to fetch prompts:', err);
@@ -714,7 +722,7 @@ export default function PromptsPage() {
 
       {/* Existing Prompts */}
       <div className="space-y-4">
-        {prompts.length === 0 ? (
+        {totalCount === 0 ? (
           <Card>
             <CardContent className="py-12 text-center">
               <p className="text-gray-500">
@@ -723,7 +731,8 @@ export default function PromptsPage() {
             </CardContent>
           </Card>
         ) : (
-          prompts.map((prompt) => (
+          <>
+            {prompts.map((prompt) => (
             <Card key={prompt.id}>
               <CardHeader>
                 <div className="flex items-start justify-between">
@@ -913,7 +922,16 @@ export default function PromptsPage() {
                 )}
               </CardContent>
             </Card>
-          ))
+            ))}
+
+            <Pagination
+              currentPage={currentPage}
+              totalPages={totalPages}
+              onPageChange={setCurrentPage}
+              itemsPerPage={itemsPerPage}
+              totalItems={totalCount}
+            />
+          </>
         )}
       </div>
     </div>

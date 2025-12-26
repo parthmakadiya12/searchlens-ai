@@ -1,7 +1,8 @@
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { BarChart3, TrendingUp, Target, FileText } from "lucide-react";
+import { BarChart3, TrendingUp, Target, FileText, Clock, CheckCircle2, XCircle, AlertCircle } from "lucide-react";
+import { formatDistanceToNow } from "date-fns";
 
 export default async function DashboardPage() {
   const session = await auth();
@@ -33,6 +34,63 @@ export default async function DashboardPage() {
         },
       },
     },
+  });
+
+  // Calculate visibility (brand mention rate)
+  const totalResults = await prisma.promptResult.count({
+    where: {
+      run: {
+        prompt: {
+          project: {
+            orgId: session.user.orgId,
+          },
+        },
+      },
+    },
+  });
+
+  const brandMentionedResults = await prisma.promptResult.count({
+    where: {
+      brandMentioned: true,
+      run: {
+        prompt: {
+          project: {
+            orgId: session.user.orgId,
+          },
+        },
+      },
+    },
+  });
+
+  const visibilityPercentage =
+    totalResults > 0 ? Math.round((brandMentionedResults / totalResults) * 100) : null;
+
+  // Get recent prompt runs
+  const recentRuns = await prisma.promptRun.findMany({
+    where: {
+      prompt: {
+        project: {
+          orgId: session.user.orgId,
+        },
+      },
+    },
+    include: {
+      prompt: {
+        include: {
+          project: true,
+        },
+      },
+      results: {
+        select: {
+          brandMentioned: true,
+          sentiment: true,
+        },
+      },
+    },
+    orderBy: {
+      createdAt: 'desc',
+    },
+    take: 10,
   });
 
   return (
@@ -92,7 +150,9 @@ export default async function DashboardPage() {
             <TrendingUp className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">--</div>
+            <div className="text-2xl font-bold">
+              {visibilityPercentage !== null ? `${visibilityPercentage}%` : "--"}
+            </div>
             <p className="text-xs text-muted-foreground">
               Average across models
             </p>
@@ -141,17 +201,84 @@ export default async function DashboardPage() {
         </Card>
       )}
 
-      {/* Recent Activity placeholder */}
+      {/* Recent Activity */}
       <Card>
         <CardHeader>
           <CardTitle>Recent Activity</CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="text-center py-8 text-muted-foreground">
-            {runsCount === 0
-              ? "No activity yet. Create a project and add prompts to get started."
-              : "Recent prompt executions will appear here."}
-          </div>
+          {recentRuns.length === 0 ? (
+            <div className="text-center py-8 text-muted-foreground">
+              No activity yet. Create a project and add prompts to get started.
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {recentRuns.map((run) => {
+                const getStatusIcon = () => {
+                  switch (run.status) {
+                    case 'COMPLETED':
+                      return <CheckCircle2 className="h-4 w-4 text-green-600" />;
+                    case 'FAILED':
+                      return <XCircle className="h-4 w-4 text-red-600" />;
+                    case 'RUNNING':
+                      return <Clock className="h-4 w-4 text-blue-600 animate-spin" />;
+                    default:
+                      return <AlertCircle className="h-4 w-4 text-gray-400" />;
+                  }
+                };
+
+                const getStatusColor = () => {
+                  switch (run.status) {
+                    case 'COMPLETED':
+                      return 'text-green-600';
+                    case 'FAILED':
+                      return 'text-red-600';
+                    case 'RUNNING':
+                      return 'text-blue-600';
+                    default:
+                      return 'text-gray-600';
+                  }
+                };
+
+                const brandMentioned = run.results.some(r => r.brandMentioned);
+
+                return (
+                  <div
+                    key={run.id}
+                    className="flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:bg-gray-50 transition-colors"
+                  >
+                    <div className="mt-0.5">{getStatusIcon()}</div>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex-1 min-w-0">
+                          <p className="text-sm font-medium text-gray-900 truncate">
+                            {run.prompt.text}
+                          </p>
+                          <div className="flex items-center gap-2 mt-1 text-xs text-gray-500">
+                            <span>{run.prompt.project.name}</span>
+                            <span>•</span>
+                            <span className="capitalize">{run.aiModel.toLowerCase()}</span>
+                            <span>•</span>
+                            <span className={getStatusColor()}>
+                              {run.status.toLowerCase()}
+                            </span>
+                          </div>
+                        </div>
+                        <div className="flex flex-col items-end gap-1 text-xs text-gray-500">
+                          <span>{formatDistanceToNow(new Date(run.createdAt), { addSuffix: true })}</span>
+                          {run.status === 'COMPLETED' && (
+                            <span className={brandMentioned ? 'text-green-600 font-medium' : 'text-gray-400'}>
+                              {brandMentioned ? '✓ Brand mentioned' : 'Not mentioned'}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </CardContent>
       </Card>
     </div>

@@ -26,6 +26,13 @@ export async function GET(req: NextRequest) {
 
     const { searchParams } = new URL(req.url);
     const projectId = searchParams.get('projectId');
+    const page = parseInt(searchParams.get('page') || '1', 10);
+    const limit = parseInt(searchParams.get('limit') || '10', 10);
+
+    // Validate pagination params
+    const validPage = Math.max(1, page);
+    const validLimit = Math.min(Math.max(1, limit), 100); // Max 100 items per page
+    const skip = (validPage - 1) * validLimit;
 
     // Build query with org-based access control
     const whereClause: any = {
@@ -38,6 +45,11 @@ export async function GET(req: NextRequest) {
     if (projectId) {
       whereClause.projectId = projectId;
     }
+
+    // Get total count for pagination
+    const totalCount = await prisma.prompt.count({
+      where: whereClause,
+    });
 
     const prompts = await prisma.prompt.findMany({
       where: whereClause,
@@ -74,9 +86,19 @@ export async function GET(req: NextRequest) {
       orderBy: {
         createdAt: 'desc',
       },
+      skip,
+      take: validLimit,
     });
 
-    return NextResponse.json({ prompts });
+    return NextResponse.json({
+      prompts,
+      pagination: {
+        page: validPage,
+        limit: validLimit,
+        totalCount,
+        totalPages: Math.ceil(totalCount / validLimit),
+      },
+    });
   } catch (error) {
     console.error('Error fetching prompts:', error);
     return NextResponse.json(

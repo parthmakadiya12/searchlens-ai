@@ -13,6 +13,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { Pagination } from '@/components/ui/pagination';
 
 interface Citation {
   id: string;
@@ -48,22 +49,58 @@ interface DomainStats {
 
 export default function SourcesPage() {
   const [citations, setCitations] = useState<Citation[]>([]);
+  const [allCitations, setAllCitations] = useState<Citation[]>([]); // For filters/stats
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [filterDomain, setFilterDomain] = useState<string>('');
   const [filterModel, setFilterModel] = useState<string>('');
   const [viewMode, setViewMode] = useState<'list' | 'domains'>('list');
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [totalCount, setTotalCount] = useState(0);
+  const itemsPerPage = 10;
 
+  // Fetch all citations once for filters/stats
+  useEffect(() => {
+    fetchAllCitations();
+  }, []);
+
+  // Fetch paginated citations when page or filters change
   useEffect(() => {
     fetchCitations();
-  }, []);
+  }, [currentPage, searchTerm, filterDomain, filterModel]);
+
+  const fetchAllCitations = async () => {
+    try {
+      // Fetch all citations for filters/stats (no pagination)
+      const response = await fetch('/api/sources?limit=10000');
+      if (response.ok) {
+        const data = await response.json();
+        setAllCitations(data.citations);
+      }
+    } catch (err) {
+      console.error('Failed to fetch all citations:', err);
+    }
+  };
 
   const fetchCitations = async () => {
     try {
-      const response = await fetch('/api/sources');
+      setLoading(true);
+      const params = new URLSearchParams({
+        page: currentPage.toString(),
+        limit: itemsPerPage.toString(),
+      });
+
+      if (searchTerm) params.append('search', searchTerm);
+      if (filterDomain) params.append('domain', filterDomain);
+      if (filterModel) params.append('model', filterModel);
+
+      const response = await fetch(`/api/sources?${params}`);
       if (response.ok) {
         const data = await response.json();
         setCitations(data.citations);
+        setTotalPages(data.pagination.totalPages);
+        setTotalCount(data.pagination.totalCount);
       }
     } catch (err) {
       console.error('Failed to fetch citations:', err);
@@ -72,24 +109,9 @@ export default function SourcesPage() {
     }
   };
 
-  // Filter citations
-  const filteredCitations = citations.filter((citation) => {
-    const matchesSearch =
-      searchTerm === '' ||
-      citation.url.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      citation.domain.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      citation.title?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      citation.result.run.prompt.text.toLowerCase().includes(searchTerm.toLowerCase());
-
-    const matchesDomain = filterDomain === '' || citation.domain === filterDomain;
-    const matchesModel = filterModel === '' || citation.result.run.aiModel === filterModel;
-
-    return matchesSearch && matchesDomain && matchesModel;
-  });
-
-  // Get unique domains and their counts
+  // Get unique domains and their counts from all citations
   const domainStats: DomainStats[] = Object.values(
-    filteredCitations.reduce((acc, citation) => {
+    citations.reduce((acc, citation) => {
       if (!acc[citation.domain]) {
         acc[citation.domain] = {
           domain: citation.domain,
@@ -103,8 +125,14 @@ export default function SourcesPage() {
     }, {} as Record<string, DomainStats>)
   ).sort((a, b) => b.count - a.count);
 
-  const uniqueDomains = [...new Set(citations.map((c) => c.domain))].sort();
-  const uniqueModels = [...new Set(citations.map((c) => c.result.run.aiModel))].sort();
+  // Use allCitations for filter dropdowns to show all available options
+  const uniqueDomains = [...new Set(allCitations.map((c) => c.domain))].sort();
+  const uniqueModels = [...new Set(allCitations.map((c) => c.result.run.aiModel))].sort();
+
+  // Reset to page 1 when filters or view mode change
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchTerm, filterDomain, filterModel, viewMode]);
 
   if (loading) {
     return (
@@ -128,7 +156,7 @@ export default function SourcesPage() {
         <Card>
           <CardHeader className="pb-3">
             <CardDescription>Total Citations</CardDescription>
-            <CardTitle className="text-3xl">{citations.length}</CardTitle>
+            <CardTitle className="text-3xl">{allCitations.length}</CardTitle>
           </CardHeader>
         </Card>
         <Card>
@@ -226,20 +254,21 @@ export default function SourcesPage() {
       </Card>
 
       {/* Results */}
-      {filteredCitations.length === 0 ? (
+      {totalCount === 0 ? (
         <Card>
           <CardContent className="py-12 text-center">
             <p className="text-gray-500">
-              {citations.length === 0
+              {allCitations.length === 0
                 ? 'No sources yet. Test prompts with web search enabled to collect citations.'
                 : 'No sources match your filters.'}
             </p>
           </CardContent>
         </Card>
       ) : viewMode === 'list' ? (
-        <div className="space-y-4">
-          {filteredCitations.map((citation) => (
-            <Card key={citation.id}>
+        <>
+          <div className="space-y-4">
+            {citations.map((citation) => (
+              <Card key={citation.id}>
               <CardHeader>
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex-1 min-w-0">
@@ -294,11 +323,21 @@ export default function SourcesPage() {
                 </details>
               </CardContent>
             </Card>
-          ))}
-        </div>
+            ))}
+          </div>
+
+          <Pagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            onPageChange={setCurrentPage}
+            itemsPerPage={itemsPerPage}
+            totalItems={totalCount}
+          />
+        </>
       ) : (
-        <div className="space-y-4">
-          {domainStats.map((stat) => (
+        <>
+          <div className="space-y-4">
+            {domainStats.map((stat) => (
             <Card key={stat.domain}>
               <CardHeader>
                 <div className="flex items-center justify-between">
@@ -336,8 +375,17 @@ export default function SourcesPage() {
                 </div>
               </CardContent>
             </Card>
-          ))}
-        </div>
+            ))}
+          </div>
+
+          <Pagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            onPageChange={setCurrentPage}
+            itemsPerPage={itemsPerPage}
+            totalItems={totalCount}
+          />
+        </>
       )}
     </div>
   );
