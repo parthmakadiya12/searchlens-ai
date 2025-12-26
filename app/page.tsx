@@ -4,57 +4,106 @@ import { Footer } from "@/components/footer";
 import { constructMetadata, generateFAQSchema } from "@/lib/seo-config";
 import { Metadata } from "next";
 import Script from "next/script";
+import { WhyAISearchMatters } from "@/components/homepage/why-ai-search-matters";
+import { HowItWorks } from "@/components/homepage/how-it-works";
+import { UseCases } from "@/components/homepage/use-cases";
+import { PlatformComparison } from "@/components/homepage/platform-comparison";
+import { FAQSection } from "@/components/homepage/faq-section";
+import { FinalCTA } from "@/components/homepage/final-cta";
+import { homepageContent } from "@/lib/homepage-content";
 
 export const metadata: Metadata = constructMetadata({
-  title: "SearchLens AI - AI Search Analytics & Brand Tracking Platform",
+  title: "AI Search Analytics & Brand Tracking Platform | SearchLens AI",
   description:
-    "Track your brand visibility, positioning, and sentiment across ChatGPT, Claude, Perplexity, and other AI platforms. The Google Search Console for AI search optimization.",
+    "Track your brand visibility across ChatGPT, Claude, Perplexity & AI platforms. Monitor citations, analyze competitors, optimize GEO strategy. Start free trial today.",
   canonicalUrl: "/",
   keywords: [
     "AI search console",
+    "AI search analytics",
+    "brand tracking AI platforms",
+    "GEO optimization",
+    "generative engine optimization",
     "ChatGPT analytics",
+    "ChatGPT brand tracking",
     "Claude AI tracking",
     "Perplexity analytics",
     "AI brand monitoring",
-    "generative engine optimization",
-    "GEO optimization",
     "AI citation tracking",
+    "AI search visibility",
+    "competitive intelligence AI",
+    "AI reputation monitoring",
+    "how to track brand in ChatGPT",
+    "monitor AI search results",
+    "optimize for AI search",
+    "AI search optimization tools",
   ],
 });
 
 export default function HomePage() {
-  // FAQ Schema for SEO
-  const faqSchema = generateFAQSchema([
-    {
-      question: "What is SearchLens AI?",
-      answer:
-        "SearchLens AI is the Google Search Console for AI search platforms. We help you track your brand visibility, positioning, and sentiment across ChatGPT, Claude, Perplexity, and other AI platforms.",
+  // FAQ Schema for SEO (expanded to 12 items)
+  const faqSchema = generateFAQSchema(homepageContent.faqs);
+
+  // Product Schema for SEO
+  const productSchema = {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    name: "SearchLens AI",
+    applicationCategory: "BusinessApplication",
+    operatingSystem: "Web",
+    description:
+      "AI search analytics platform for tracking brand visibility across ChatGPT, Claude, Perplexity, and other AI platforms.",
+    offers: {
+      "@type": "Offer",
+      price: "0",
+      priceCurrency: "USD",
+      description: "Free trial available",
     },
-    {
-      question: "Which AI platforms does SearchLens AI support?",
-      answer:
-        "SearchLens AI currently supports ChatGPT, Claude, Perplexity, and other major AI search platforms. We continuously add support for new AI models as they emerge.",
-    },
-    {
-      question: "How does AI search tracking work?",
-      answer:
-        "SearchLens AI monitors how AI models respond to questions about your brand. We track visibility, analyze citations, and provide competitive intelligence to help you optimize your presence in AI-generated responses.",
-    },
-    {
-      question: "Can I track my competitors on AI platforms?",
-      answer:
-        "Yes! SearchLens AI provides competitive intelligence features that let you benchmark your brand against competitors and track their visibility in AI-generated responses.",
-    },
-  ]);
+    featureList: [
+      "AI search tracking across ChatGPT, Claude, Perplexity",
+      "Brand visibility analytics",
+      "Citation source analysis",
+      "Competitive intelligence",
+      "Automated daily monitoring",
+      "GEO optimization insights",
+    ],
+  };
+
+  // HowTo Schema for SEO
+  const howToSchema = {
+    "@context": "https://schema.org",
+    "@type": "HowTo",
+    name: "How to Track Your Brand in AI Search Results",
+    description:
+      "Step-by-step guide to monitoring your brand visibility across AI platforms using SearchLens AI",
+    step: homepageContent.howItWorksSteps.map((step) => ({
+      "@type": "HowToStep",
+      name: step.title,
+      text: step.description,
+    })),
+  };
 
   return (
     <>
-      {/* FAQ Structured Data */}
+      {/* Structured Data Schemas */}
       <Script
         id="faq-schema"
         type="application/ld+json"
         dangerouslySetInnerHTML={{
           __html: JSON.stringify(faqSchema),
+        }}
+      />
+      <Script
+        id="product-schema"
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(productSchema),
+        }}
+      />
+      <Script
+        id="howto-schema"
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(howToSchema),
         }}
       />
 
@@ -91,7 +140,7 @@ export default function HomePage() {
           </nav>
         </header>
 
-        {/* Section 1: Hero - Track Your Brand */}
+        {/* Hero Section */}
         <section
           className="min-h-[calc(100vh-88px)] flex items-center justify-center px-4"
           aria-label="Hero section"
@@ -159,96 +208,120 @@ export default function HomePage() {
             </div>
           </div>
         </section>
+      </div>
 
-        {/* Section 2: Features & Stats */}
-        <section
-          id="features"
-          className="min-h-screen bg-white flex items-center justify-center py-12 sm:py-16"
-        >
-          <div className="container mx-auto px-4">
-            {/* Features Grid */}
-            <div className="max-w-6xl mx-auto">
-              <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-900 text-center mb-8 sm:mb-12">
-                Everything You Need to Monitor AI Visibility
-              </h2>
-              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 mb-12 sm:mb-16">
-                <div className="bg-gradient-to-br from-blue-50 to-indigo-50 p-6 sm:p-8 rounded-xl border border-blue-100 hover:shadow-lg transition">
-                  <div className="bg-blue-600 w-12 h-12 rounded-lg flex items-center justify-center mb-4">
-                    <Search className="h-6 w-6 text-white" />
-                  </div>
-                  <h3 className="text-lg sm:text-xl font-bold text-gray-900 mb-3">
-                    Prompt Tracking
-                  </h3>
-                  <p className="text-sm sm:text-base text-gray-600">
-                    Track how AI models respond to questions about your brand.
-                    Monitor visibility across multiple AI platforms daily.
-                  </p>
-                </div>
+      {/* NEW SECTIONS */}
 
-                <div className="bg-gradient-to-br from-blue-50 to-indigo-50 p-6 sm:p-8 rounded-xl border border-blue-100 hover:shadow-lg transition">
-                  <div className="bg-blue-600 w-12 h-12 rounded-lg flex items-center justify-center mb-4">
-                    <BarChart3 className="h-6 w-6 text-white" />
-                  </div>
-                  <h3 className="text-lg sm:text-xl font-bold text-gray-900 mb-3">
-                    Citation Analysis
-                  </h3>
-                  <p className="text-sm sm:text-base text-gray-600">
-                    Discover which sources AI models trust and cite. Identify
-                    content gaps and citation opportunities.
-                  </p>
-                </div>
+      {/* Why AI Search Matters */}
+      <WhyAISearchMatters {...homepageContent.whyAISearchMatters} />
 
-                <div className="bg-gradient-to-br from-blue-50 to-indigo-50 p-6 sm:p-8 rounded-xl border border-blue-100 hover:shadow-lg transition sm:col-span-2 lg:col-span-1">
-                  <div className="bg-blue-600 w-12 h-12 rounded-lg flex items-center justify-center mb-4">
-                    <TrendingUp className="h-6 w-6 text-white" />
-                  </div>
-                  <h3 className="text-lg sm:text-xl font-bold text-gray-900 mb-3">
-                    Competitive Intelligence
-                  </h3>
-                  <p className="text-sm sm:text-base text-gray-600">
-                    Benchmark against competitors. Track their visibility and
-                    positioning in AI-generated responses.
-                  </p>
+      {/* Features Grid (Relocated) */}
+      <section
+        id="features"
+        className="bg-white py-12 sm:py-16 lg:py-20"
+      >
+        <div className="container mx-auto px-4">
+          <div className="max-w-6xl mx-auto">
+            <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-900 text-center mb-8 sm:mb-12">
+              Everything You Need to Monitor AI Visibility
+            </h2>
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+              <div className="bg-gradient-to-br from-blue-50 to-indigo-50 p-6 sm:p-8 rounded-xl border border-blue-100 hover:shadow-lg transition">
+                <div className="bg-blue-600 w-12 h-12 rounded-lg flex items-center justify-center mb-4">
+                  <Search className="h-6 w-6 text-white" />
                 </div>
+                <h3 className="text-lg sm:text-xl font-bold text-gray-900 mb-3">
+                  Prompt Tracking
+                </h3>
+                <p className="text-sm sm:text-base text-gray-600">
+                  Track how AI models respond to questions about your brand.
+                  Monitor visibility across multiple AI platforms daily.
+                </p>
               </div>
 
-              {/* Stats */}
-              <div className="bg-gradient-to-br from-blue-600 to-indigo-600 rounded-2xl shadow-xl p-8 sm:p-12">
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 sm:gap-12">
-                  <div className="text-center">
-                    <div className="text-3xl sm:text-4xl lg:text-5xl font-bold text-white mb-2">
-                      3+
-                    </div>
-                    <div className="text-sm sm:text-base text-blue-100">
-                      AI Models Supported
-                    </div>
+              <div className="bg-gradient-to-br from-blue-50 to-indigo-50 p-6 sm:p-8 rounded-xl border border-blue-100 hover:shadow-lg transition">
+                <div className="bg-blue-600 w-12 h-12 rounded-lg flex items-center justify-center mb-4">
+                  <BarChart3 className="h-6 w-6 text-white" />
+                </div>
+                <h3 className="text-lg sm:text-xl font-bold text-gray-900 mb-3">
+                  Citation Analysis
+                </h3>
+                <p className="text-sm sm:text-base text-gray-600">
+                  Discover which sources AI models trust and cite. Identify
+                  content gaps and citation opportunities.
+                </p>
+              </div>
+
+              <div className="bg-gradient-to-br from-blue-50 to-indigo-50 p-6 sm:p-8 rounded-xl border border-blue-100 hover:shadow-lg transition sm:col-span-2 lg:col-span-1">
+                <div className="bg-blue-600 w-12 h-12 rounded-lg flex items-center justify-center mb-4">
+                  <TrendingUp className="h-6 w-6 text-white" />
+                </div>
+                <h3 className="text-lg sm:text-xl font-bold text-gray-900 mb-3">
+                  Competitive Intelligence
+                </h3>
+                <p className="text-sm sm:text-base text-gray-600">
+                  Benchmark against competitors. Track their visibility and
+                  positioning in AI-generated responses.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* How It Works */}
+      <HowItWorks steps={homepageContent.howItWorksSteps} />
+
+      {/* Use Cases */}
+      <UseCases useCases={homepageContent.useCases} />
+
+      {/* Stats Section (Relocated) */}
+      <section className="bg-white py-12 sm:py-16">
+        <div className="container mx-auto px-4">
+          <div className="max-w-6xl mx-auto">
+            <div className="bg-gradient-to-br from-blue-600 to-indigo-600 rounded-2xl shadow-xl p-8 sm:p-12">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 sm:gap-12">
+                <div className="text-center">
+                  <div className="text-3xl sm:text-4xl lg:text-5xl font-bold text-white mb-2">
+                    3+
                   </div>
-                  <div className="text-center border-t sm:border-t-0 sm:border-l sm:border-r border-blue-400 pt-8 sm:pt-0">
-                    <div className="text-3xl sm:text-4xl lg:text-5xl font-bold text-white mb-2">
-                      Daily
-                    </div>
-                    <div className="text-sm sm:text-base text-blue-100">
-                      Automated Tracking
-                    </div>
+                  <div className="text-sm sm:text-base text-blue-100">
+                    AI Models Supported
                   </div>
-                  <div className="text-center border-t sm:border-t-0 border-blue-400 pt-8 sm:pt-0">
-                    <div className="text-3xl sm:text-4xl lg:text-5xl font-bold text-white mb-2">
-                      100%
-                    </div>
-                    <div className="text-sm sm:text-base text-blue-100">
-                      Data Ownership
-                    </div>
+                </div>
+                <div className="text-center border-t sm:border-t-0 sm:border-l sm:border-r border-blue-400 pt-8 sm:pt-0">
+                  <div className="text-3xl sm:text-4xl lg:text-5xl font-bold text-white mb-2">
+                    Daily
+                  </div>
+                  <div className="text-sm sm:text-base text-blue-100">
+                    Automated Tracking
+                  </div>
+                </div>
+                <div className="text-center border-t sm:border-t-0 border-blue-400 pt-8 sm:pt-0">
+                  <div className="text-3xl sm:text-4xl lg:text-5xl font-bold text-white mb-2">
+                    100%
+                  </div>
+                  <div className="text-sm sm:text-base text-blue-100">
+                    Data Ownership
                   </div>
                 </div>
               </div>
             </div>
           </div>
-        </section>
+        </div>
+      </section>
 
-        {/* Section 3: Footer */}
+      {/* Platform Comparison */}
+      <PlatformComparison {...homepageContent.platformComparison} />
 
-        <Footer />
-      </div>
+      {/* Extended FAQ Section */}
+      <FAQSection faqs={homepageContent.faqs} />
+
+      {/* Final CTA */}
+      <FinalCTA {...homepageContent.finalCTA} />
+
+      {/* Footer */}
+      <Footer />
     </>
   );
 }

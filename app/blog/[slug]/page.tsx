@@ -1,6 +1,11 @@
 import Link from "next/link";
 import { Metadata } from "next";
-import { constructMetadata, generateArticleSchema, generateBreadcrumbSchema, baseUrl } from "@/lib/seo-config";
+import {
+  constructMetadata,
+  generateArticleSchema,
+  generateBreadcrumbSchema,
+  baseUrl,
+} from "@/lib/seo-config";
 import { Search, Calendar, Clock, ArrowLeft, TrendingUp } from "lucide-react";
 import { Footer } from "@/components/footer";
 import { notFound } from "next/navigation";
@@ -11,7 +16,8 @@ import { ShareButton } from "@/components/share-button";
 const blogPosts = {
   "what-is-geo-generative-engine-optimization": {
     title: "What is GEO (Generative Engine Optimization)? The Future of Search",
-    description: "Learn how Generative Engine Optimization (GEO) is transforming search and why it's critical for your brand's visibility in AI-powered search platforms like ChatGPT, Claude, and Perplexity.",
+    description:
+      "Learn how Generative Engine Optimization (GEO) is transforming search and why it's critical for your brand's visibility in AI-powered search platforms like ChatGPT, Claude, and Perplexity.",
     date: "2025-12-20",
     modifiedDate: "2025-12-20",
     category: "AI Search Trends",
@@ -127,7 +133,8 @@ const blogPosts = {
   },
   "how-to-track-brand-mentions-ai-search": {
     title: "How to Track Your Brand Mentions in AI Search Results",
-    description: "A comprehensive guide to monitoring your brand's visibility across ChatGPT, Claude, Perplexity, and other AI search platforms.",
+    description:
+      "A comprehensive guide to monitoring your brand's visibility across ChatGPT, Claude, Perplexity, and other AI search platforms.",
     date: "2025-12-18",
     modifiedDate: "2025-12-18",
     category: "Brand Tracking",
@@ -199,7 +206,6 @@ const blogPosts = {
       <ul>
         <li><strong>Daily monitoring:</strong> Automatic queries across multiple AI platforms</li>
         <li><strong>Citation analysis:</strong> Track which sources are being used</li>
-        <li><strong>Sentiment tracking:</strong> Understand how you're being portrayed</li>
         <li><strong>Competitor benchmarking:</strong> See how you stack up</li>
         <li><strong>Trend analysis:</strong> Identify changes over time</li>
         <li><strong>Alerts:</strong> Get notified of significant changes</li>
@@ -242,7 +248,8 @@ const blogPosts = {
   },
   "ai-citation-optimization-complete-guide": {
     title: "AI Citation Optimization: Complete Guide for 2025",
-    description: "Discover how to optimize your content to be cited by AI models. Learn the strategies that get your brand mentioned in AI-generated responses.",
+    description:
+      "Discover how to optimize your content to be cited by AI models. Learn the strategies that get your brand mentioned in AI-generated responses.",
     date: "2025-12-15",
     modifiedDate: "2025-12-15",
     category: "Optimization",
@@ -434,8 +441,10 @@ const blogPosts = {
     ],
   },
   "chatgpt-vs-claude-vs-perplexity-comparison": {
-    title: "ChatGPT vs Claude vs Perplexity: Which AI Search Platform to Track?",
-    description: "Compare the major AI search platforms and learn which ones matter most for your brand tracking strategy.",
+    title:
+      "ChatGPT vs Claude vs Perplexity: Which AI Search Platform to Track?",
+    description:
+      "Compare the major AI search platforms and learn which ones matter most for your brand tracking strategy.",
     date: "2025-12-12",
     modifiedDate: "2025-12-12",
     category: "Platform Comparison",
@@ -665,7 +674,8 @@ const blogPosts = {
   },
   "10-ways-improve-ai-search-visibility": {
     title: "10 Proven Ways to Improve Your AI Search Visibility",
-    description: "Actionable strategies to increase your brand's presence in AI-generated search results and responses.",
+    description:
+      "Actionable strategies to increase your brand's presence in AI-generated search results and responses.",
     date: "2025-12-10",
     modifiedDate: "2025-12-10",
     category: "Best Practices",
@@ -872,7 +882,8 @@ const blogPosts = {
   },
   "measuring-ai-search-roi": {
     title: "How to Measure ROI from AI Search Optimization",
-    description: "Learn how to track and measure the business impact of your AI search optimization efforts with key metrics and KPIs.",
+    description:
+      "Learn how to track and measure the business impact of your AI search optimization efforts with key metrics and KPIs.",
     date: "2025-12-08",
     modifiedDate: "2025-12-08",
     category: "Analytics",
@@ -1207,7 +1218,9 @@ type BlogPostParams = {
   }>;
 };
 
-export async function generateMetadata({ params }: BlogPostParams): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: BlogPostParams): Promise<Metadata> {
   const { slug } = await params;
   const post = blogPosts[slug as keyof typeof blogPosts];
 
@@ -1279,9 +1292,14 @@ export default async function BlogPostPage({ params }: BlogPostParams) {
         <header className="bg-white border-b border-gray-200">
           <div className="container mx-auto px-4 py-6">
             <nav className="flex items-center justify-between">
-              <Link href="/" className="flex items-center space-x-2 hover:opacity-80 transition">
+              <Link
+                href="/"
+                className="flex items-center space-x-2 hover:opacity-80 transition"
+              >
                 <Search className="h-6 w-6 sm:h-8 sm:w-8 text-blue-600" />
-                <span className="text-lg sm:text-2xl font-bold text-gray-900">SearchLens AI</span>
+                <span className="text-lg sm:text-2xl font-bold text-gray-900">
+                  SearchLens AI
+                </span>
               </Link>
               <div className="flex items-center space-x-2 sm:space-x-4">
                 <Link
@@ -1319,7 +1337,9 @@ export default async function BlogPostPage({ params }: BlogPostParams) {
                 Blog
               </Link>
               <span>/</span>
-              <span className="text-gray-900 font-medium line-clamp-1">{post.title}</span>
+              <span className="text-gray-900 font-medium line-clamp-1">
+                {post.title}
+              </span>
             </nav>
           </div>
         </div>
@@ -1340,10 +1360,10 @@ export default async function BlogPostPage({ params }: BlogPostParams) {
               <div className="flex items-center space-x-2">
                 <Calendar className="h-4 w-4" />
                 <time dateTime={post.date}>
-                  {new Date(post.date).toLocaleDateString('en-US', {
-                    month: 'long',
-                    day: 'numeric',
-                    year: 'numeric'
+                  {new Date(post.date).toLocaleDateString("en-US", {
+                    month: "long",
+                    day: "numeric",
+                    year: "numeric",
                   })}
                 </time>
               </div>
@@ -1403,8 +1423,8 @@ export default async function BlogPostPage({ params }: BlogPostParams) {
               Ready to Track Your AI Search Visibility?
             </h2>
             <p className="text-blue-100 mb-6 max-w-2xl mx-auto">
-              Start monitoring your brand&apos;s presence across ChatGPT, Claude, Perplexity,
-              and other AI platforms with SearchLens AI.
+              Start monitoring your brand&apos;s presence across ChatGPT,
+              Claude, Perplexity, and other AI platforms with SearchLens AI.
             </p>
             <Link
               href="/signup"
