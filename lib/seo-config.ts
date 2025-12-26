@@ -1,7 +1,29 @@
 import { Metadata } from "next";
 
-export const baseUrl =
-  process.env.NEXT_PUBLIC_APP_URL || "https://searchlens.tech";
+// Get baseUrl from environment or fallback to default
+// Ensure it's cleaned and validated
+const getBaseUrl = () => {
+  const envUrl = process.env.NEXT_PUBLIC_APP_URL;
+
+  // If no env URL or it's invalid, use default
+  if (!envUrl || envUrl.trim() === '' || envUrl.trim() === 'https://') {
+    return "https://searchlens.tech";
+  }
+
+  // Remove any surrounding quotes and whitespace
+  const cleaned = envUrl.trim().replace(/^["']|["']$/g, '');
+
+  // Validate it's a proper URL
+  try {
+    new URL(cleaned);
+    return cleaned;
+  } catch {
+    console.error(`Invalid NEXT_PUBLIC_APP_URL: "${envUrl}". Using default.`);
+    return "https://searchlens.tech";
+  }
+};
+
+export const baseUrl = getBaseUrl();
 
 export const siteConfig = {
   name: "SearchLens AI",
