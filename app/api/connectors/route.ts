@@ -9,6 +9,7 @@ const createConnectorSchema = z.object({
   provider: z.enum(['OPENAI', 'ANTHROPIC', 'GEMINI', 'PERPLEXITY']),
   apiKey: z.string().min(1, 'API key is required'),
   name: z.string().optional(),
+  selectedModels: z.array(z.string()).min(1, 'At least one model must be selected'),
 });
 
 // GET /api/connectors - List all connectors for the authenticated user's organization
@@ -29,6 +30,7 @@ export async function GET(req: NextRequest) {
         provider: true,
         name: true,
         isActive: true,
+        selectedModels: true,
         createdAt: true,
         updatedAt: true,
         // Don't return the encrypted key for security
@@ -67,7 +69,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const { provider, apiKey, name } = validation.data;
+    const { provider, apiKey, name, selectedModels } = validation.data;
 
     // Check if a connector for this provider already exists in the organization
     const existingConnector = await prisma.apiKey.findUnique({
@@ -97,12 +99,14 @@ export async function POST(req: NextRequest) {
         encryptedKey,
         name: name || `${provider} Connector`,
         isActive: true,
+        selectedModels,
       },
       select: {
         id: true,
         provider: true,
         name: true,
         isActive: true,
+        selectedModels: true,
         createdAt: true,
         updatedAt: true,
       },

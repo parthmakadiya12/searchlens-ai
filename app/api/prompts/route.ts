@@ -2,13 +2,13 @@ import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { z } from 'zod';
-import { AiProvider, PromptFrequency } from '@prisma/client';
+import { PromptFrequency } from '@prisma/client';
 
 const createPromptSchema = z.object({
   projectId: z.string().min(1, 'Project ID is required'),
   text: z.string().min(1, 'Prompt text is required'),
   tags: z.array(z.string()).default([]),
-  aiModels: z.array(z.nativeEnum(AiProvider)).min(1, 'At least one AI model is required'),
+  aiModels: z.array(z.string()).min(1, 'At least one AI model is required'),
   frequency: z.nativeEnum(PromptFrequency).default('MANUAL'),
   isActive: z.boolean().default(true),
   region: z.string().optional(),

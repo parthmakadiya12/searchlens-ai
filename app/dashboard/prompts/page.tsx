@@ -29,6 +29,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { Checkbox } from '@/components/ui/checkbox';
+import { AI_MODELS, Provider, getModelInfo } from '@/lib/ai-models';
 
 type AiProvider = 'OPENAI' | 'ANTHROPIC' | 'GEMINI' | 'PERPLEXITY';
 type PromptFrequency = 'DAILY' | 'WEEKLY' | 'MANUAL';
@@ -36,6 +38,21 @@ type PromptFrequency = 'DAILY' | 'WEEKLY' | 'MANUAL';
 interface Project {
   id: string;
   name: string;
+}
+
+interface AvailableModel {
+  id: string;
+  name: string;
+  description: string;
+  provider: Provider;
+  providerName: string;
+}
+
+interface Connector {
+  id: string;
+  provider: Provider;
+  selectedModels: string[];
+  isActive: boolean;
 }
 
 interface PromptRun {
@@ -113,6 +130,8 @@ const PROVIDER_NAMES: Record<AiProvider, string> = {
 export default function PromptsPage() {
   const [prompts, setPrompts] = useState<Prompt[]>([]);
   const [projects, setProjects] = useState<Project[]>([]);
+  const [connectors, setConnectors] = useState<Connector[]>([]);
+  const [availableModels, setAvailableModels] = useState<AvailableModel[]>([]);
   const [loading, setLoading] = useState(true);
   const [adding, setAdding] = useState(false);
   const [addingProject, setAddingProject] = useState(false);
@@ -130,7 +149,7 @@ export default function PromptsPage() {
     projectId: '',
     text: '',
     tags: '',
-    aiModels: [] as AiProvider[],
+    aiModels: [] as string[], // Changed to string[] to store model IDs
     frequency: 'MANUAL' as PromptFrequency,
     region: '',
     enableWebSearch: false,
@@ -144,6 +163,7 @@ export default function PromptsPage() {
 
   useEffect(() => {
     fetchProjects();
+    fetchConnectors();
     fetchPrompts();
   }, [currentPage]);
 
@@ -156,6 +176,38 @@ export default function PromptsPage() {
       }
     } catch (err) {
       console.error('Failed to fetch projects:', err);
+    }
+  };
+
+  const fetchConnectors = async () => {
+    try {
+      const response = await fetch('/api/connectors');
+      if (response.ok) {
+        const data = await response.json();
+        setConnectors(data.connectors);
+
+        // Build list of available models from connectors
+        const models: AvailableModel[] = [];
+        data.connectors.forEach((connector: Connector) => {
+          if (connector.isActive && connector.selectedModels.length > 0) {
+            connector.selectedModels.forEach((modelId: string) => {
+              const modelInfo = getModelInfo(connector.provider, modelId);
+              if (modelInfo) {
+                models.push({
+                  id: modelId,
+                  name: modelInfo.name,
+                  description: modelInfo.description,
+                  provider: connector.provider,
+                  providerName: AI_MODELS[connector.provider].name,
+                });
+              }
+            });
+          }
+        });
+        setAvailableModels(models);
+      }
+    } catch (err) {
+      console.error('Failed to fetch connectors:', err);
     }
   };
 
@@ -310,12 +362,12 @@ export default function PromptsPage() {
     }
   };
 
-  const toggleAiModel = (model: AiProvider) => {
+  const toggleAiModel = (modelId: string) => {
     setFormData({
       ...formData,
-      aiModels: formData.aiModels.includes(model)
-        ? formData.aiModels.filter(m => m !== model)
-        : [...formData.aiModels, model],
+      aiModels: formData.aiModels.includes(modelId)
+        ? formData.aiModels.filter(m => m !== modelId)
+        : [...formData.aiModels, modelId],
     });
   };
 
@@ -509,24 +561,47 @@ export default function PromptsPage() {
               />
             </div>
 
-            <div className="space-y-2">
+            <div className="space-y-3">
               <Label>AI Models to Test *</Label>
-              <div className="grid grid-cols-2 gap-2">
-                {AI_PROVIDERS.map((model) => (
-                  <Button
-                    key={model}
-                    type="button"
-                    variant={formData.aiModels.includes(model) ? 'default' : 'outline'}
-                    onClick={() => toggleAiModel(model)}
-                    className="justify-start"
-                  >
-                    {formData.aiModels.includes(model) && (
-                      <CheckCircle2 className="h-4 w-4 mr-2" />
-                    )}
-                    {PROVIDER_NAMES[model]}
-                  </Button>
-                ))}
-              </div>
+              {availableModels.length === 0 ? (
+                <div className="text-sm text-amber-600 bg-amber-50 p-3 rounded border border-amber-200">
+                  No models available. Please configure at least one connector with enabled models first.
+                </div>
+              ) : (
+                <>
+                  <p className="text-sm text-gray-500">Select which models to test this prompt with</p>
+                  <div className="space-y-2 max-h-60 overflow-y-auto">
+                    {availableModels.map((model) => (
+                      <div
+                        key={model.id}
+                        className="flex items-start space-x-3 p-3 border rounded-lg hover:bg-gray-50 transition-colors"
+                      >
+                        <Checkbox
+                          id={`model-${model.id}`}
+                          checked={formData.aiModels.includes(model.id)}
+                          onCheckedChange={() => toggleAiModel(model.id)}
+                          className="mt-1"
+                        />
+                        <div className="flex-1 space-y-1">
+                          <label
+                            htmlFor={`model-${model.id}`}
+                            className="text-sm font-medium leading-none cursor-pointer"
+                          >
+                            {model.name}
+                          </label>
+                          <p className="text-xs text-gray-500">{model.providerName}</p>
+                          <p className="text-xs text-gray-400">{model.description}</p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                  {formData.aiModels.length > 0 && (
+                    <p className="text-sm text-green-600">
+                      {formData.aiModels.length} model{formData.aiModels.length !== 1 ? 's' : ''} selected
+                    </p>
+                  )}
+                </>
+              )}
             </div>
 
             <div className="grid grid-cols-2 gap-4">
@@ -603,6 +678,8 @@ export default function PromptsPage() {
                     tags: '',
                     aiModels: [],
                     frequency: 'MANUAL',
+                    region: '',
+                    enableWebSearch: false,
                   });
                 }}
               >

@@ -5,57 +5,32 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Plus, Trash2, CheckCircle2, XCircle, Loader2, Key } from 'lucide-react';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Plus, Trash2, CheckCircle2, XCircle, Loader2, Key, ChevronDown, ChevronUp } from 'lucide-react';
 import { useSession } from 'next-auth/react';
-
-type Provider = 'OPENAI' | 'ANTHROPIC' | 'GEMINI' | 'PERPLEXITY';
+import { AI_MODELS, Provider, getDefaultModels } from '@/lib/ai-models';
 
 interface Connector {
   id: string;
   provider: Provider;
   name: string;
   isActive: boolean;
+  selectedModels: string[];
   createdAt: string;
   updatedAt: string;
 }
-
-const PROVIDER_INFO = {
-  OPENAI: {
-    name: 'OpenAI',
-    description: 'GPT models (GPT-4, GPT-4 Turbo)',
-    placeholder: 'sk-...',
-    docLink: 'https://platform.openai.com/api-keys',
-  },
-  ANTHROPIC: {
-    name: 'Anthropic',
-    description: 'Claude models (Claude Sonnet 4)',
-    placeholder: 'sk-ant-...',
-    docLink: 'https://console.anthropic.com/settings/keys',
-  },
-  GEMINI: {
-    name: 'Google Gemini',
-    description: 'Gemini models (Gemini 1.5 Pro)',
-    placeholder: 'AI...',
-    docLink: 'https://aistudio.google.com/app/apikey',
-  },
-  PERPLEXITY: {
-    name: 'Perplexity',
-    description: 'Perplexity AI models (Sonar) - Native web search with citations',
-    placeholder: 'pplx-...',
-    docLink: 'https://www.perplexity.ai/settings/api',
-  },
-};
 
 export default function ConnectorsPage() {
   const { data: session } = useSession();
   const [connectors, setConnectors] = useState<Connector[]>([]);
   const [loading, setLoading] = useState(true);
   const [addingProvider, setAddingProvider] = useState<Provider | null>(null);
-  const [formData, setFormData] = useState({ apiKey: '', name: '' });
+  const [formData, setFormData] = useState({ apiKey: '', name: '', selectedModels: [] as string[] });
   const [validating, setValidating] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
+  const [expandedConnectors, setExpandedConnectors] = useState<Set<string>>(new Set());
 
   useEffect(() => {
     fetchConnectors();
@@ -77,9 +52,22 @@ export default function ConnectorsPage() {
 
   const handleAddConnector = (provider: Provider) => {
     setAddingProvider(provider);
-    setFormData({ apiKey: '', name: PROVIDER_INFO[provider].name });
+    setFormData({
+      apiKey: '',
+      name: AI_MODELS[provider].name,
+      selectedModels: getDefaultModels(provider)
+    });
     setError(null);
     setSuccess(null);
+  };
+
+  const toggleModel = (modelId: string) => {
+    setFormData(prev => ({
+      ...prev,
+      selectedModels: prev.selectedModels.includes(modelId)
+        ? prev.selectedModels.filter(id => id !== modelId)
+        : [...prev.selectedModels, modelId]
+    }));
   };
 
   const handleValidate = async () => {
@@ -115,6 +103,11 @@ export default function ConnectorsPage() {
   const handleSave = async () => {
     if (!addingProvider || !formData.apiKey) return;
 
+    if (formData.selectedModels.length === 0) {
+      setError('Please select at least one model');
+      return;
+    }
+
     setSaving(true);
     setError(null);
 
@@ -126,6 +119,7 @@ export default function ConnectorsPage() {
           provider: addingProvider,
           apiKey: formData.apiKey,
           name: formData.name,
+          selectedModels: formData.selectedModels,
         }),
       });
 
@@ -134,7 +128,7 @@ export default function ConnectorsPage() {
       if (response.ok) {
         setSuccess('Connector added successfully!');
         setAddingProvider(null);
-        setFormData({ apiKey: '', name: '' });
+        setFormData({ apiKey: '', name: '', selectedModels: [] });
         fetchConnectors();
       } else {
         setError(data.error || 'Failed to add connector');
@@ -200,39 +194,89 @@ export default function ConnectorsPage() {
 
       {/* Existing Connectors */}
       <div className="grid gap-4 md:grid-cols-2">
-        {connectors.map((connector) => (
-          <Card key={connector.id}>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0">
-              <div>
-                <CardTitle className="text-lg">
-                  {PROVIDER_INFO[connector.provider].name}
-                </CardTitle>
-                <CardDescription>
-                  {PROVIDER_INFO[connector.provider].description}
-                </CardDescription>
-              </div>
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => handleDelete(connector.id)}
-              >
-                <Trash2 className="h-4 w-4 text-red-500" />
-              </Button>
-            </CardHeader>
-            <CardContent>
-              <div className="flex items-center gap-2">
-                {connector.isActive ? (
-                  <CheckCircle2 className="h-4 w-4 text-green-500" />
-                ) : (
-                  <XCircle className="h-4 w-4 text-gray-400" />
+        {connectors.map((connector) => {
+          const isExpanded = expandedConnectors.has(connector.id);
+          const providerInfo = AI_MODELS[connector.provider];
+
+          return (
+            <Card key={connector.id}>
+              <CardHeader className="flex flex-row items-center justify-between space-y-0">
+                <div className="flex-1">
+                  <CardTitle className="text-lg">
+                    {providerInfo.name}
+                  </CardTitle>
+                  <CardDescription>
+                    {connector.selectedModels.length} model{connector.selectedModels.length !== 1 ? 's' : ''} enabled
+                  </CardDescription>
+                </div>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => handleDelete(connector.id)}
+                >
+                  <Trash2 className="h-4 w-4 text-red-500" />
+                </Button>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                <div className="flex items-center gap-2">
+                  {connector.isActive ? (
+                    <CheckCircle2 className="h-4 w-4 text-green-500" />
+                  ) : (
+                    <XCircle className="h-4 w-4 text-gray-400" />
+                  )}
+                  <span className="text-sm text-gray-600">
+                    {connector.isActive ? 'Active' : 'Inactive'}
+                  </span>
+                </div>
+
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="w-full justify-between"
+                  onClick={() => {
+                    const newExpanded = new Set(expandedConnectors);
+                    if (isExpanded) {
+                      newExpanded.delete(connector.id);
+                    } else {
+                      newExpanded.add(connector.id);
+                    }
+                    setExpandedConnectors(newExpanded);
+                  }}
+                >
+                  <span className="text-sm">View enabled models</span>
+                  {isExpanded ? (
+                    <ChevronUp className="h-4 w-4" />
+                  ) : (
+                    <ChevronDown className="h-4 w-4" />
+                  )}
+                </Button>
+
+                {isExpanded && (
+                  <div className="space-y-2 pt-2 border-t">
+                    {connector.selectedModels.length > 0 ? (
+                      connector.selectedModels.map((modelId) => {
+                        const modelInfo = providerInfo.models.find(m => m.id === modelId);
+                        return (
+                          <div key={modelId} className="flex items-start gap-2 p-2 bg-gray-50 rounded">
+                            <CheckCircle2 className="h-4 w-4 text-green-500 mt-0.5 flex-shrink-0" />
+                            <div className="flex-1 min-w-0">
+                              <div className="text-sm font-medium">{modelInfo?.name || modelId}</div>
+                              {modelInfo?.description && (
+                                <div className="text-xs text-gray-500">{modelInfo.description}</div>
+                              )}
+                            </div>
+                          </div>
+                        );
+                      })
+                    ) : (
+                      <div className="text-sm text-gray-500 p-2">No models selected</div>
+                    )}
+                  </div>
                 )}
-                <span className="text-sm text-gray-600">
-                  {connector.isActive ? 'Active' : 'Inactive'}
-                </span>
-              </div>
-            </CardContent>
-          </Card>
-        ))}
+              </CardContent>
+            </Card>
+          );
+        })}
       </div>
 
       {/* Add New Connector */}
@@ -240,10 +284,10 @@ export default function ConnectorsPage() {
         <Card>
           <CardHeader>
             <CardTitle>
-              Add {PROVIDER_INFO[addingProvider].name} Connector
+              Add {AI_MODELS[addingProvider].name} Connector
             </CardTitle>
             <CardDescription>
-              {PROVIDER_INFO[addingProvider].description}
+              {AI_MODELS[addingProvider].description}
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -253,7 +297,7 @@ export default function ConnectorsPage() {
                 id="name"
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                placeholder={PROVIDER_INFO[addingProvider].name}
+                placeholder={AI_MODELS[addingProvider].name}
               />
             </div>
 
@@ -264,19 +308,59 @@ export default function ConnectorsPage() {
                 type="password"
                 value={formData.apiKey}
                 onChange={(e) => setFormData({ ...formData, apiKey: e.target.value })}
-                placeholder={PROVIDER_INFO[addingProvider].placeholder}
+                placeholder={AI_MODELS[addingProvider].placeholder}
               />
               <p className="text-xs text-gray-500">
                 Get your API key from{' '}
                 <a
-                  href={PROVIDER_INFO[addingProvider].docLink}
+                  href={AI_MODELS[addingProvider].docLink}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-blue-600 hover:underline"
                 >
-                  {PROVIDER_INFO[addingProvider].name}
+                  {AI_MODELS[addingProvider].name}
                 </a>
               </p>
+            </div>
+
+            <div className="space-y-3">
+              <Label>Select Models</Label>
+              <p className="text-sm text-gray-500">Choose which models to enable for this connector</p>
+              <div className="space-y-3 max-h-80 overflow-y-auto">
+                {AI_MODELS[addingProvider].models.map((model) => (
+                  <div
+                    key={model.id}
+                    className="flex items-start space-x-3 p-3 border rounded-lg hover:bg-gray-50 transition-colors"
+                  >
+                    <Checkbox
+                      id={model.id}
+                      checked={formData.selectedModels.includes(model.id)}
+                      onCheckedChange={() => toggleModel(model.id)}
+                      className="mt-1"
+                    />
+                    <div className="flex-1 space-y-1">
+                      <label
+                        htmlFor={model.id}
+                        className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 cursor-pointer"
+                      >
+                        {model.name}
+                      </label>
+                      <p className="text-sm text-gray-500">{model.description}</p>
+                      {(model.contextWindow || model.cost) && (
+                        <div className="flex gap-3 text-xs text-gray-400 pt-1">
+                          {model.contextWindow && <span>Context: {model.contextWindow}</span>}
+                          {model.cost && <span>Cost: {model.cost}</span>}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+              {formData.selectedModels.length > 0 && (
+                <p className="text-sm text-green-600">
+                  {formData.selectedModels.length} model{formData.selectedModels.length !== 1 ? 's' : ''} selected
+                </p>
+              )}
             </div>
 
             <div className="flex gap-2">
@@ -296,7 +380,7 @@ export default function ConnectorsPage() {
               </Button>
               <Button
                 onClick={handleSave}
-                disabled={!formData.apiKey || saving}
+                disabled={!formData.apiKey || saving || formData.selectedModels.length === 0}
               >
                 {saving ? (
                   <>
@@ -311,7 +395,7 @@ export default function ConnectorsPage() {
                 variant="ghost"
                 onClick={() => {
                   setAddingProvider(null);
-                  setFormData({ apiKey: '', name: '' });
+                  setFormData({ apiKey: '', name: '', selectedModels: [] });
                   setError(null);
                   setSuccess(null);
                 }}
@@ -342,10 +426,10 @@ export default function ConnectorsPage() {
                     <Key className="h-5 w-5 mt-0.5" />
                     <div className="text-left">
                       <div className="font-semibold">
-                        {PROVIDER_INFO[provider].name}
+                        {AI_MODELS[provider].name}
                       </div>
                       <div className="text-xs text-gray-500">
-                        {PROVIDER_INFO[provider].description}
+                        {AI_MODELS[provider].models.length} models available
                       </div>
                     </div>
                   </div>
