@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Plus, Trash2, CheckCircle2, XCircle, Loader2, Key, ChevronDown, ChevronUp } from 'lucide-react';
+import { Plus, Trash2, CheckCircle2, XCircle, Loader2, Key, ChevronDown, ChevronUp, Eye, EyeOff } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import { AI_MODELS, Provider, getDefaultModels } from '@/lib/ai-models';
 
@@ -31,6 +31,7 @@ export default function ConnectorsPage() {
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
   const [expandedConnectors, setExpandedConnectors] = useState<Set<string>>(new Set());
+  const [showApiKey, setShowApiKey] = useState(false);
 
   useEffect(() => {
     fetchConnectors();
@@ -303,13 +304,26 @@ export default function ConnectorsPage() {
 
             <div className="space-y-2">
               <Label htmlFor="apiKey">API Key</Label>
-              <Input
-                id="apiKey"
-                type="password"
-                value={formData.apiKey}
-                onChange={(e) => setFormData({ ...formData, apiKey: e.target.value })}
-                placeholder={AI_MODELS[addingProvider].placeholder}
-              />
+              <div className="relative">
+                <Input
+                  id="apiKey"
+                  type={showApiKey ? "text" : "password"}
+                  value={formData.apiKey}
+                  onChange={(e) => setFormData({ ...formData, apiKey: e.target.value })}
+                  placeholder={AI_MODELS[addingProvider].placeholder}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowApiKey(!showApiKey)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                >
+                  {showApiKey ? (
+                    <EyeOff className="h-4 w-4" />
+                  ) : (
+                    <Eye className="h-4 w-4" />
+                  )}
+                </button>
+              </div>
               <p className="text-xs text-gray-500">
                 Get your API key from{' '}
                 <a

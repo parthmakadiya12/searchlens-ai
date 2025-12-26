@@ -319,6 +319,11 @@ export default function CompetitorsPage() {
                     ))}
                   </SelectContent>
                 </Select>
+                {projects.length === 0 && (
+                  <p className="text-xs text-red-600">
+                    No projects found. Please create a project first before adding competitors.
+                  </p>
+                )}
               </div>
             )}
 
