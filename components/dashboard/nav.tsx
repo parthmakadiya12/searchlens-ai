@@ -10,7 +10,6 @@ import {
   MessageSquare,
   FileText,
   Users,
-  Settings,
   LogOut,
   Plug,
   BarChart3,
@@ -45,7 +44,6 @@ const navItems = [
   { href: "/dashboard/sources", label: "Sources", icon: FileText },
   { href: "/dashboard/competitors", label: "Competitors", icon: Users },
   { href: "/dashboard/analytics", label: "Analytics", icon: BarChart3 },
-  { href: "/dashboard/settings", label: "Settings", icon: Settings },
 ];
 
 const adminNavItems = [
@@ -119,7 +117,10 @@ export default function DashboardNav({ user }: DashboardNavProps) {
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 <DropdownMenuLabel className="text-xs text-muted-foreground font-normal">
-                  Plan: <span className="capitalize">{user.subscriptionTier.toLowerCase()}</span>
+                  Plan:{" "}
+                  <span className="capitalize">
+                    {user.subscriptionTier.toLowerCase()}
+                  </span>
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 <Link href="/dashboard/profile">
@@ -128,7 +129,7 @@ export default function DashboardNav({ user }: DashboardNavProps) {
                     My Profile
                   </DropdownMenuItem>
                 </Link>
-                {(user.role === 'ADMIN' || user.role === 'OWNER') && (
+                {(user.role === "ADMIN" || user.role === "OWNER") && (
                   <Link href="/dashboard/admin/users">
                     <DropdownMenuItem className="cursor-pointer">
                       <Users className="h-4 w-4 mr-2" />
