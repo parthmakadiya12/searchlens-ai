@@ -34,6 +34,7 @@ interface DashboardNavProps {
     name?: string | null;
     email: string;
     subscriptionTier: string;
+    role?: string;
   };
 }
 
@@ -45,6 +46,10 @@ const navItems = [
   { href: "/dashboard/competitors", label: "Competitors", icon: Users },
   { href: "/dashboard/analytics", label: "Analytics", icon: BarChart3 },
   { href: "/dashboard/settings", label: "Settings", icon: Settings },
+];
+
+const adminNavItems = [
+  { href: "/dashboard/admin/users", label: "Users", icon: Users },
 ];
 
 export default function DashboardNav({ user }: DashboardNavProps) {
@@ -116,6 +121,21 @@ export default function DashboardNav({ user }: DashboardNavProps) {
                 <DropdownMenuLabel className="text-xs text-muted-foreground font-normal">
                   Plan: <span className="capitalize">{user.subscriptionTier.toLowerCase()}</span>
                 </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <Link href="/dashboard/profile">
+                  <DropdownMenuItem className="cursor-pointer">
+                    <UserCircle className="h-4 w-4 mr-2" />
+                    My Profile
+                  </DropdownMenuItem>
+                </Link>
+                {(user.role === 'ADMIN' || user.role === 'OWNER') && (
+                  <Link href="/dashboard/admin/users">
+                    <DropdownMenuItem className="cursor-pointer">
+                      <Users className="h-4 w-4 mr-2" />
+                      Manage Users
+                    </DropdownMenuItem>
+                  </Link>
+                )}
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
                   onClick={() => signOut({ callbackUrl: "/" })}
