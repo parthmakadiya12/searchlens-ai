@@ -135,6 +135,7 @@ export default function PromptsPage() {
   const [loading, setLoading] = useState(true);
   const [adding, setAdding] = useState(false);
   const [addingProject, setAddingProject] = useState(false);
+  const [creatingProject, setCreatingProject] = useState(false);
   const [testing, setTesting] = useState<string | null>(null);
   const [testResult, setTestResult] = useState<TestResult | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -236,6 +237,7 @@ export default function PromptsPage() {
 
     setError(null);
     setSuccess(null);
+    setCreatingProject(true);
 
     try {
       const response = await fetch('/api/projects', {
@@ -256,10 +258,19 @@ export default function PromptsPage() {
         setProjectForm({ name: '', domain: '', brandKeywords: '' });
         fetchProjects();
       } else {
-        setError(data.error || 'Failed to create project');
+        // Handle validation errors from zod
+        if (data.details && Array.isArray(data.details)) {
+          const errorMessages = data.details.map((err: any) => err.message).join(', ');
+          setError(errorMessages);
+        } else {
+          setError(data.error || 'Failed to create project');
+        }
       }
     } catch (err) {
-      setError('Failed to create project');
+      console.error('Error creating project:', err);
+      setError('Failed to create project. Please try again.');
+    } finally {
+      setCreatingProject(false);
     }
   };
 
@@ -449,7 +460,10 @@ export default function PromptsPage() {
               <Input
                 id="projectName"
                 value={projectForm.name}
-                onChange={(e) => setProjectForm({ ...projectForm, name: e.target.value })}
+                onChange={(e) => {
+                  setProjectForm({ ...projectForm, name: e.target.value });
+                  setError(null);
+                }}
                 placeholder="e.g., My SaaS Product"
               />
             </div>
@@ -459,7 +473,10 @@ export default function PromptsPage() {
               <Input
                 id="domain"
                 value={projectForm.domain}
-                onChange={(e) => setProjectForm({ ...projectForm, domain: e.target.value })}
+                onChange={(e) => {
+                  setProjectForm({ ...projectForm, domain: e.target.value });
+                  setError(null);
+                }}
                 placeholder="e.g., https://example.com"
               />
             </div>
@@ -469,7 +486,10 @@ export default function PromptsPage() {
               <Input
                 id="brandKeywords"
                 value={projectForm.brandKeywords}
-                onChange={(e) => setProjectForm({ ...projectForm, brandKeywords: e.target.value })}
+                onChange={(e) => {
+                  setProjectForm({ ...projectForm, brandKeywords: e.target.value });
+                  setError(null);
+                }}
                 placeholder="e.g., MyBrand, MyProduct, MyCompany"
               />
               <p className="text-xs text-gray-500">
@@ -478,13 +498,24 @@ export default function PromptsPage() {
             </div>
 
             <div className="flex gap-2">
-              <Button onClick={handleAddProject}>Create Project</Button>
+              <Button onClick={handleAddProject} disabled={creatingProject}>
+                {creatingProject ? (
+                  <>
+                    <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                    Creating...
+                  </>
+                ) : (
+                  'Create Project'
+                )}
+              </Button>
               <Button
                 variant="ghost"
                 onClick={() => {
                   setAddingProject(false);
                   setProjectForm({ name: '', domain: '', brandKeywords: '' });
+                  setError(null);
                 }}
+                disabled={creatingProject}
               >
                 Cancel
               </Button>
