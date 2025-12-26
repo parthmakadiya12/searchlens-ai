@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { hash } from "bcryptjs";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
+import { generateVerificationToken, getTokenExpiry } from "@/lib/email-verification";
+import { sendVerificationEmail } from "@/lib/email";
 
 const signupSchema = z.object({
   email: z.string().email("Invalid email address"),
@@ -37,6 +39,10 @@ export async function POST(req: Request) {
     // Hash password
     const passwordHash = await hash(password, 10);
 
+    // Generate verification token
+    const verificationToken = generateVerificationToken();
+    const verificationTokenExpiry = getTokenExpiry();
+
     // Create organization name from user name or email
     const orgName = organizationName || name || email.split('@')[0];
     let slug = generateSlug(orgName);
@@ -68,12 +74,16 @@ export async function POST(req: Request) {
           name,
           orgId: organization.id,
           role: "OWNER",
+          emailVerified: false,
+          verificationToken,
+          verificationTokenExpiry,
         },
         select: {
           id: true,
           email: true,
           name: true,
           role: true,
+          emailVerified: true,
           createdAt: true,
           organization: {
             select: {
@@ -89,11 +99,25 @@ export async function POST(req: Request) {
       return { user, organization };
     });
 
+    // Send verification email
+    const verificationUrl = `${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/verify-email?token=${verificationToken}`;
+
+    try {
+      await sendVerificationEmail({
+        to: email,
+        name: name || email.split('@')[0],
+        verificationUrl,
+      });
+    } catch (emailError) {
+      console.error('Failed to send verification email:', emailError);
+      // Don't fail the signup if email fails - user can resend later
+    }
+
     return NextResponse.json(
       {
         user: result.user,
         organization: result.organization,
-        message: "User and organization created successfully",
+        message: "User created successfully. Please check your email to verify your account.",
       },
       { status: 201 }
     );

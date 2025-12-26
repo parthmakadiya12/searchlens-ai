@@ -24,10 +24,14 @@ export default function LoginPage() {
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [showResendLink, setShowResendLink] = useState(false);
+  const [resendMessage, setResendMessage] = useState("");
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
+    setShowResendLink(false);
+    setResendMessage("");
     setIsLoading(true);
 
     try {
@@ -38,13 +42,49 @@ export default function LoginPage() {
       });
 
       if (result?.error) {
-        setError("Invalid email or password");
+        // Check if error is about email verification
+        if (result.error.includes("verify your email")) {
+          setError("Please verify your email before logging in.");
+          setShowResendLink(true);
+        } else {
+          setError("Invalid email or password");
+        }
       } else {
         router.push("/dashboard");
         router.refresh();
       }
     } catch (error) {
       setError("An error occurred. Please try again.");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleResendVerification = async () => {
+    if (!email) {
+      setResendMessage("Please enter your email address first.");
+      return;
+    }
+
+    setIsLoading(true);
+    setResendMessage("");
+
+    try {
+      const res = await fetch("/api/auth/resend-verification", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email }),
+      });
+
+      const data = await res.json();
+
+      if (res.ok) {
+        setResendMessage("Verification email sent! Please check your inbox.");
+      } else {
+        setResendMessage(data.error || "Failed to send verification email.");
+      }
+    } catch (error) {
+      setResendMessage("An error occurred. Please try again.");
     } finally {
       setIsLoading(false);
     }
@@ -71,6 +111,22 @@ export default function LoginPage() {
               {error && (
                 <div className="bg-red-50 text-red-600 p-3 rounded-md text-sm">
                   {error}
+                  {showResendLink && (
+                    <button
+                      type="button"
+                      onClick={handleResendVerification}
+                      className="mt-2 text-blue-600 hover:text-blue-700 underline text-sm block"
+                      disabled={isLoading}
+                    >
+                      Resend verification email
+                    </button>
+                  )}
+                </div>
+              )}
+
+              {resendMessage && (
+                <div className={`p-3 rounded-md text-sm ${resendMessage.includes("sent") ? "bg-green-50 text-green-600" : "bg-yellow-50 text-yellow-600"}`}>
+                  {resendMessage}
                 </div>
               )}
 
