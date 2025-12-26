@@ -1359,7 +1359,20 @@ export default async function BlogPostPage({ params }: BlogPostParams) {
 
           {/* Article Body */}
           <div
-            className="prose prose-lg max-w-none prose-headings:font-bold prose-h2:text-3xl prose-h2:mt-8 prose-h2:mb-4 prose-h3:text-2xl prose-h3:mt-6 prose-h3:mb-3 prose-p:text-gray-700 prose-p:leading-relaxed prose-a:text-blue-600 prose-a:no-underline hover:prose-a:underline prose-ul:list-disc prose-ol:list-decimal prose-li:text-gray-700"
+            className="prose prose-lg max-w-none
+              prose-headings:font-bold prose-headings:text-gray-900
+              prose-h2:text-3xl prose-h2:mt-12 prose-h2:mb-6 prose-h2:pb-3 prose-h2:border-b prose-h2:border-gray-200
+              prose-h3:text-xl prose-h3:mt-8 prose-h3:mb-4 prose-h3:text-blue-600
+              prose-h4:text-lg prose-h4:mt-6 prose-h4:mb-3 prose-h4:font-semibold
+              prose-p:text-gray-700 prose-p:leading-relaxed prose-p:mb-4
+              prose-a:text-blue-600 prose-a:font-medium prose-a:no-underline hover:prose-a:underline
+              prose-ul:my-6 prose-ul:space-y-2
+              prose-ol:my-6 prose-ol:space-y-2
+              prose-li:text-gray-700 prose-li:leading-relaxed
+              prose-strong:text-gray-900 prose-strong:font-semibold
+              prose-table:border-collapse prose-table:w-full prose-table:my-8
+              prose-th:bg-gray-100 prose-th:p-3 prose-th:text-left prose-th:font-semibold prose-th:border prose-th:border-gray-300
+              prose-td:p-3 prose-td:border prose-td:border-gray-300"
             dangerouslySetInnerHTML={{ __html: post.content }}
           />
 
