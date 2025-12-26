@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowRight, BarChart3, Search, TrendingUp } from "lucide-react";
+import { Footer } from "@/components/footer";
 
 export default function HomePage() {
   return (
@@ -118,18 +119,7 @@ export default function HomePage() {
         </div>
       </main>
 
-      {/* Footer */}
-      <footer className="container mx-auto px-4 py-8 mt-20 border-t border-gray-200">
-        <div className="flex items-center justify-between text-gray-600 text-sm">
-          <div className="flex items-center space-x-2">
-            <Search className="h-5 w-5 text-blue-600" />
-            <span className="font-semibold">SearchLens AI</span>
-          </div>
-          <div>
-            © {new Date().getFullYear()} SearchLens AI. All rights reserved.
-          </div>
-        </div>
-      </footer>
+      <Footer />
     </div>
   );
 }
