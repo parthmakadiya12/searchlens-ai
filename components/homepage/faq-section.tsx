@@ -40,8 +40,8 @@ export function FAQSection({
             </p>
           </div>
 
-          {/* FAQ Accordion - 2 column on desktop */}
-          <div className="grid lg:grid-cols-2 gap-4 sm:gap-6">
+          {/* FAQ Accordion - Single column for cleaner look */}
+          <div className="space-y-4">
             {faqs.map((faq, index) => (
               <div
                 key={index}

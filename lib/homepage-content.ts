@@ -89,24 +89,24 @@ export interface FinalCTAContent {
 // Social Proof Bar Content
 export const socialProofStats: SocialProofStat[] = [
   {
-    value: "500+ brands",
-    label: "Trust SearchLens AI",
-    description: "Growing community of brands",
+    value: "Track",
+    label: "Your AI Search Presence",
+    description: "Monitor brand visibility across AI platforms",
   },
   {
-    value: "156%",
-    label: "Increase in AI Visibility",
-    description: "Average improvement",
+    value: "4+",
+    label: "AI Platforms Supported",
+    description: "ChatGPT, Claude, Perplexity & more",
   },
   {
-    value: "10M+",
-    label: "Queries Tracked Monthly",
-    description: "Across all AI platforms",
+    value: "Daily",
+    label: "Automated Monitoring",
+    description: "Stay updated on your visibility",
   },
   {
-    value: "Trusted by",
-    label: "B2B SaaS Leaders",
-    description: "Industry recognition",
+    value: "GEO",
+    label: "Optimization Insights",
+    description: "Data-driven recommendations",
   },
 ];
 
@@ -400,9 +400,9 @@ export const faqs: FAQItem[] = [
 
 // Final CTA Content
 export const finalCTA: FinalCTAContent = {
-  heading: "Start Tracking Your AI Search Visibility Today",
+  heading: "Track Your AI Search Visibility",
   subheading:
-    "Join 500+ brands using SearchLens AI to monitor and optimize their presence across AI search platforms",
+    "Monitor and optimize your brand presence across AI search platforms",
   description:
     "Don't let your competitors dominate AI-powered search results. Get complete visibility into how ChatGPT, Claude, Perplexity, and other AI platforms mention your brand. Start your free trial today and discover where you stand in the new era of AI search.",
   primaryCTA: {

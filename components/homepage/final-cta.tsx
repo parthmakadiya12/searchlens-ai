@@ -20,12 +20,12 @@ export function FinalCTA({
       <div className="container mx-auto px-4">
         <div className="max-w-4xl mx-auto text-center">
           {/* Heading */}
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-white mb-4">
+          <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-white mb-6 leading-tight">
             {heading}
           </h2>
 
           {/* Subheading */}
-          <p className="text-lg sm:text-xl text-blue-100 mb-6">
+          <p className="text-lg sm:text-xl text-blue-100 mb-8 leading-relaxed">
             {subheading}
           </p>
 
