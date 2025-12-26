@@ -57,7 +57,7 @@ interface Connector {
 
 interface PromptRun {
   id: string;
-  aiModel: AiProvider;
+  aiModel: string;
   status: string;
   createdAt: string;
   results?: {
@@ -329,8 +329,9 @@ export default function PromptsPage() {
         setSuccess('Prompt tested successfully!');
       } else {
         if (data.missingProvider) {
+          const providerName = PROVIDER_NAMES[data.missingProvider as AiProvider] || data.missingProvider;
           setError(
-            `${data.error} Please configure the ${PROVIDER_NAMES[data.missingProvider]} connector first.`
+            `${data.error} Please configure the ${providerName} connector first.`
           );
         } else {
           setError(data.error || 'Failed to test prompt');
@@ -917,7 +918,7 @@ export default function PromptsPage() {
                             <div className="flex items-center justify-between mb-2">
                               <div className="flex items-center gap-2">
                                 <Badge variant="secondary" className="text-xs">
-                                  {PROVIDER_NAMES[run.aiModel]}
+                                  {PROVIDER_NAMES[run.aiModel as AiProvider] || run.aiModel}
                                 </Badge>
                                 <Badge
                                   variant={run.status === 'COMPLETED' ? 'default' : 'destructive'}

@@ -18,7 +18,7 @@ const redisConnection = new Redis(process.env.REDIS_URL || 'redis://localhost:63
 
 // Process prompt execution jobs
 async function processPromptJob(job: Job<PromptJobData>) {
-  const { promptRunId, promptText, aiModel, userId, projectId, brandKeywords } =
+  const { promptRunId, promptText, aiModel, orgId, projectId, brandKeywords } =
     job.data;
 
   console.log(
