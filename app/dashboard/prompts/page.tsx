@@ -856,27 +856,33 @@ export default function PromptsPage() {
                     Test with AI Models:
                   </Label>
                   <div className="flex flex-wrap gap-2">
-                    {prompt.aiModels.map((model) => (
-                      <Button
-                        key={model}
-                        size="sm"
-                        variant="outline"
-                        onClick={() => handleTestPrompt(prompt.id, model)}
-                        disabled={testing === prompt.id}
-                      >
-                        {testing === prompt.id ? (
-                          <>
-                            <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                            Testing...
-                          </>
-                        ) : (
-                          <>
-                            <Play className="h-4 w-4 mr-2" />
-                            {PROVIDER_NAMES[model]}
-                          </>
-                        )}
-                      </Button>
-                    ))}
+                    {prompt.aiModels.map((modelId) => {
+                      // Find the model info from available models
+                      const modelInfo = availableModels.find(m => m.id === modelId);
+                      const displayName = modelInfo ? modelInfo.name : modelId;
+
+                      return (
+                        <Button
+                          key={modelId}
+                          size="sm"
+                          variant="outline"
+                          onClick={() => handleTestPrompt(prompt.id, modelId as AiProvider)}
+                          disabled={testing === prompt.id}
+                        >
+                          {testing === prompt.id ? (
+                            <>
+                              <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                              Testing...
+                            </>
+                          ) : (
+                            <>
+                              <Play className="h-4 w-4 mr-2" />
+                              {displayName}
+                            </>
+                          )}
+                        </Button>
+                      );
+                    })}
                   </div>
                 </div>
 

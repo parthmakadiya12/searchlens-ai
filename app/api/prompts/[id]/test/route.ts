@@ -5,8 +5,37 @@ import { z } from 'zod';
 import { AiProvider } from '@prisma/client';
 import { executeAIPrompt, decryptApiKey } from '@/lib/ai-providers';
 
+// Map model IDs to their providers
+function getProviderFromModelId(modelId: string): AiProvider | null {
+  const modelProviderMap: Record<string, AiProvider> = {
+    // OpenAI models
+    'gpt-4o': 'OPENAI',
+    'gpt-4o-mini': 'OPENAI',
+    'gpt-4-turbo': 'OPENAI',
+    'gpt-4': 'OPENAI',
+    'gpt-3.5-turbo': 'OPENAI',
+    // Anthropic models
+    'claude-opus-4-5': 'ANTHROPIC',
+    'claude-sonnet-4-5': 'ANTHROPIC',
+    'claude-sonnet-4': 'ANTHROPIC',
+    'claude-haiku-4': 'ANTHROPIC',
+    'claude-3-5-sonnet': 'ANTHROPIC',
+    // Gemini models
+    'gemini-2.0-flash-exp': 'GEMINI',
+    'gemini-1.5-pro': 'GEMINI',
+    'gemini-1.5-flash': 'GEMINI',
+    'gemini-1.0-pro': 'GEMINI',
+    // Perplexity models
+    'sonar-pro': 'PERPLEXITY',
+    'sonar': 'PERPLEXITY',
+    'sonar-reasoning': 'PERPLEXITY',
+  };
+
+  return modelProviderMap[modelId] || null;
+}
+
 const testPromptSchema = z.object({
-  aiModel: z.nativeEnum(AiProvider),
+  aiModel: z.string().min(1, 'AI model is required'),
 });
 
 // POST /api/prompts/[id]/test - Test a prompt with a specific AI model
@@ -69,14 +98,26 @@ export async function POST(
       );
     }
 
-    const { aiModel } = validation.data;
+    const { aiModel: modelId } = validation.data;
+
+    // Get the provider for this model ID
+    const provider = getProviderFromModelId(modelId);
+
+    if (!provider) {
+      return NextResponse.json(
+        {
+          error: `Unknown model: ${modelId}. Please select a valid model.`,
+        },
+        { status: 400 }
+      );
+    }
 
     // Get the API key for the specified AI provider
     const apiKey = await prisma.apiKey.findUnique({
       where: {
         orgId_provider: {
           orgId: session.user.orgId,
-          provider: aiModel,
+          provider: provider,
         },
         isActive: true,
       },
@@ -85,8 +126,8 @@ export async function POST(
     if (!apiKey) {
       return NextResponse.json(
         {
-          error: `No active API key found for ${aiModel}. Please add one in the Connectors page.`,
-          missingProvider: aiModel,
+          error: `No active API key found for ${provider}. Please add one in the Connectors page.`,
+          missingProvider: provider,
         },
         { status: 400 }
       );
@@ -107,15 +148,15 @@ export async function POST(
     let error = null;
 
     try {
-      aiResponse = await executeAIPrompt(aiModel, decryptedKey, enhancedPrompt, prompt.enableWebSearch);
-      console.log(`AI Response from ${aiModel}:`, {
+      aiResponse = await executeAIPrompt(provider, decryptedKey, enhancedPrompt, prompt.enableWebSearch);
+      console.log(`AI Response from ${modelId} (${provider}):`, {
         textLength: aiResponse?.text?.length,
         citationsCount: aiResponse?.citations?.length || 0,
         citations: aiResponse?.citations,
       });
     } catch (err: any) {
       error = err.message || 'Failed to execute prompt';
-      console.error(`Error executing ${aiModel} prompt:`, err);
+      console.error(`Error executing ${modelId} (${provider}) prompt:`, err);
     }
 
     const executionTime = Date.now() - startTime;
@@ -125,7 +166,7 @@ export async function POST(
       await prisma.promptRun.create({
         data: {
           promptId: id,
-          aiModel,
+          aiModel: modelId,
           status: 'FAILED',
           startedAt: new Date(startTime),
           completedAt: new Date(),
@@ -176,7 +217,7 @@ export async function POST(
     const promptRun = await prisma.promptRun.create({
       data: {
         promptId: id,
-        aiModel,
+        aiModel: modelId,
         status: 'COMPLETED',
         startedAt: new Date(startTime),
         completedAt: new Date(),
@@ -272,7 +313,7 @@ export async function POST(
     return NextResponse.json({
       success: true,
       result: {
-        aiModel,
+        aiModel: modelId,
         responseText,
         modelVersion: aiResponse?.modelVersion,
         citations: aiResponse?.citations || [],
