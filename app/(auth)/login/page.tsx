@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { signIn } from "next-auth/react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { Search, Eye, EyeOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -19,6 +19,7 @@ import {
 
 export default function LoginPage() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -26,6 +27,15 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [showResendLink, setShowResendLink] = useState(false);
   const [resendMessage, setResendMessage] = useState("");
+
+  // Check for error in URL on component mount
+  useEffect(() => {
+    const urlError = searchParams.get("error");
+    if (urlError === "EmailNotVerified") {
+      setError("Please verify your email before logging in. Check your inbox for the verification link.");
+      setShowResendLink(true);
+    }
+  }, [searchParams]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -41,15 +51,13 @@ export default function LoginPage() {
         redirect: false,
       });
 
-      if (result?.error) {
-        // Check if error is about email verification
-        if (result.error.includes("verify your email")) {
-          setError("Please verify your email before logging in.");
-          setShowResendLink(true);
-        } else {
-          setError("Invalid email or password");
-        }
-      } else {
+      // Check if redirected with error parameter
+      if (result?.url && result.url.includes("error=EmailNotVerified")) {
+        setError("Invalid email or password. Make sure you verified your email.");
+        setShowResendLink(true);
+      } else if (result?.error) {
+        setError("Invalid email or password. Make sure you verified your email.");
+      } else if (result?.ok) {
         router.push("/dashboard");
         router.refresh();
       }
