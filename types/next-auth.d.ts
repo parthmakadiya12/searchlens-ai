@@ -10,6 +10,8 @@ declare module "next-auth" {
     orgName: string;
     orgSlug: string;
     subscriptionTier: string;
+    subscriptionStatus: string;
+    trialEndsAt?: string | null;
   }
 
   interface Session {
@@ -22,6 +24,8 @@ declare module "next-auth" {
       orgName: string;
       orgSlug: string;
       subscriptionTier: string;
+      subscriptionStatus: string;
+      trialEndsAt?: string | null;
     };
   }
 }
@@ -34,5 +38,7 @@ declare module "next-auth/jwt" {
     orgName: string;
     orgSlug: string;
     subscriptionTier: string;
+    subscriptionStatus: string;
+    trialEndsAt?: string | null;
   }
 }

@@ -55,6 +55,8 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
           orgName: user.organization.name,
           orgSlug: user.organization.slug,
           subscriptionTier: user.organization.subscriptionTier,
+          subscriptionStatus: user.organization.subscriptionStatus,
+          trialEndsAt: user.organization.trialEndsAt?.toISOString(),
           emailVerified: user.emailVerified,
         };
       },
@@ -79,6 +81,8 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         token.orgName = user.orgName;
         token.orgSlug = user.orgSlug;
         token.subscriptionTier = user.subscriptionTier;
+        token.subscriptionStatus = user.subscriptionStatus;
+        token.trialEndsAt = user.trialEndsAt;
       }
       return token;
     },
@@ -90,6 +94,8 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         session.user.orgName = token.orgName as string;
         session.user.orgSlug = token.orgSlug as string;
         session.user.subscriptionTier = token.subscriptionTier as string;
+        session.user.subscriptionStatus = token.subscriptionStatus as string;
+        session.user.trialEndsAt = token.trialEndsAt as string;
       }
       return session;
     },

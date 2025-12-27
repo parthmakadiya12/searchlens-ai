@@ -15,6 +15,18 @@ model Organization {
   name          String
   slug          String    @unique // URL-friendly identifier
   subscriptionTier SubscriptionTier @default(TRIAL)
+
+  // Trial management
+  trialStartedAt DateTime? @default(now())
+  trialEndsAt   DateTime? // 30 days from trialStartedAt
+
+  // Stripe integration
+  stripeCustomerId String? @unique
+  stripeSubscriptionId String? @unique
+  stripePriceId String?
+  subscriptionStatus SubscriptionStatus @default(TRIAL)
+  currentPeriodEnd DateTime?
+
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 
@@ -23,12 +35,21 @@ model Organization {
   apiKeys       ApiKey[]
 
   @@index([slug])
+  @@index([subscriptionStatus])
 }
 
 enum SubscriptionTier {
   TRIAL
   STARTER
   ENTERPRISE
+}
+
+enum SubscriptionStatus {
+  TRIAL
+  ACTIVE
+  CANCELLED
+  PAST_DUE
+  EXPIRED
 }
 
 enum UserRole {

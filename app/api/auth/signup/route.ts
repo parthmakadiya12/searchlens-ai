@@ -55,6 +55,11 @@ export async function POST(req: Request) {
       finalSlug = `${slug}-${slugSuffix}`;
     }
 
+    // Set trial expiration to 30 days from now
+    const trialStartedAt = new Date();
+    const trialEndsAt = new Date();
+    trialEndsAt.setDate(trialEndsAt.getDate() + 30);
+
     // Create organization and user in a transaction
     const result = await prisma.$transaction(async (tx) => {
       // Create organization
@@ -63,6 +68,9 @@ export async function POST(req: Request) {
           name: orgName,
           slug: finalSlug,
           subscriptionTier: "TRIAL",
+          subscriptionStatus: "TRIAL",
+          trialStartedAt,
+          trialEndsAt,
         },
       });
 
