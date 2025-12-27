@@ -1,15 +1,42 @@
 'use client';
 
-import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Check, Loader2 } from 'lucide-react';
 
+interface Organization {
+  subscriptionStatus: string;
+  trialEndsAt: string | null;
+}
+
 export default function UpgradePage() {
   const [isLoading, setIsLoading] = useState(false);
   const [selectedInterval, setSelectedInterval] = useState<'monthly' | 'yearly'>('monthly');
-  const router = useRouter();
+  const [organization, setOrganization] = useState<Organization | null>(null);
+  const [loadingOrg, setLoadingOrg] = useState(true);
+
+  useEffect(() => {
+    const fetchOrganization = async () => {
+      try {
+        const response = await fetch('/api/user/profile', {
+          cache: 'no-store',
+        });
+        const data = await response.json();
+        setOrganization(data.user.organization);
+      } catch (error) {
+        console.error('Error fetching organization:', error);
+      } finally {
+        setLoadingOrg(false);
+      }
+    };
+
+    fetchOrganization();
+  }, []);
+
+  const isTrialExpired = organization?.trialEndsAt
+    ? new Date(organization.trialEndsAt) < new Date()
+    : false;
 
   const handleUpgrade = async () => {
     setIsLoading(true);
@@ -46,13 +73,25 @@ export default function UpgradePage() {
     }
   };
 
+  if (loadingOrg) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900">
+        <Loader2 className="h-8 w-8 animate-spin text-gray-400" />
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900 px-4">
       <Card className="max-w-2xl w-full p-8">
         <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold mb-2">Your trial has expired</h1>
+          <h1 className="text-3xl font-bold mb-2">
+            {isTrialExpired ? 'Your trial has expired' : 'Upgrade to Starter Plan'}
+          </h1>
           <p className="text-gray-600 dark:text-gray-400">
-            Upgrade to continue tracking your brand presence and analyzing competitor insights
+            {isTrialExpired
+              ? 'Upgrade to continue tracking your brand presence and analyzing competitor insights'
+              : 'Unlock unlimited features and take your brand tracking to the next level'}
           </p>
         </div>
 
