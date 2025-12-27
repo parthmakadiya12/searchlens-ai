@@ -1,22 +1,11 @@
 import { MetadataRoute } from "next";
 
-// Helper to get validated base URL
-const getBaseUrl = () => {
-  const envUrl = process.env.NEXT_PUBLIC_APP_URL;
-  if (!envUrl || envUrl.trim() === '' || envUrl.trim() === 'https://') {
-    return "https://searchlens.tech";
-  }
-  const cleaned = envUrl.trim().replace(/^["']|["']$/g, '');
-  try {
-    new URL(cleaned);
-    return cleaned;
-  } catch {
-    return "https://searchlens.tech";
-  }
-};
-
 export default function robots(): MetadataRoute.Robots {
-  const baseUrl = getBaseUrl();
+  // Always use production URL for production builds
+  const baseUrl =
+    process.env.NODE_ENV === "production"
+      ? "https://searchlens.tech"
+      : process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
 
   return {
     rules: [

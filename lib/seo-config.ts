@@ -1,29 +1,11 @@
 import { Metadata } from "next";
 
-// Get baseUrl from environment or fallback to default
-// Ensure it's cleaned and validated
-const getBaseUrl = () => {
-  const envUrl = process.env.NEXT_PUBLIC_APP_URL;
-
-  // If no env URL or it's invalid, use default
-  if (!envUrl || envUrl.trim() === '' || envUrl.trim() === 'https://') {
-    return "https://searchlens.tech";
-  }
-
-  // Remove any surrounding quotes and whitespace
-  const cleaned = envUrl.trim().replace(/^["']|["']$/g, '');
-
-  // Validate it's a proper URL
-  try {
-    new URL(cleaned);
-    return cleaned;
-  } catch {
-    console.error(`Invalid NEXT_PUBLIC_APP_URL: "${envUrl}". Using default.`);
-    return "https://searchlens.tech";
-  }
-};
-
-export const baseUrl = getBaseUrl();
+// For production builds on Railway, always use the production URL
+// For local development, allow override via NEXT_PUBLIC_APP_URL
+export const baseUrl =
+  process.env.NODE_ENV === "production"
+    ? "https://searchlens.tech"
+    : process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
 
 export const siteConfig = {
   name: "SearchLens AI",
@@ -88,7 +70,15 @@ export function constructMetadata({
   modifiedTime?: string;
   authors?: string[];
 } = {}): Metadata {
-  const metadataBase = new URL(baseUrl);
+  // Ensure baseUrl is valid before creating URL object
+  const safeBaseUrl = baseUrl || "https://searchlens.tech";
+  let metadataBase: URL;
+  try {
+    metadataBase = new URL(safeBaseUrl);
+  } catch (error) {
+    console.error(`Invalid baseUrl: "${safeBaseUrl}", using fallback`);
+    metadataBase = new URL("https://searchlens.tech");
+  }
   const fullTitle =
     title === siteConfig.title ? title : `${title} | ${siteConfig.name}`;
   const allKeywords = keywords

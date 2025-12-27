@@ -1,0 +1,13 @@
+[phases.setup]
+nixPkgs = ["nodejs_20", "openssl"]
+
+[phases.install]
+cmds = ["npm ci"]
+
+[phases.build]
+# Worker doesn't need Next.js build, only Prisma
+cmds = ["npx prisma generate"]
+dependsOn = ["install"]
+
+[start]
+cmd = "npx prisma migrate deploy && npm run worker"
