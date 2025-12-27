@@ -28,7 +28,7 @@ export const siteConfig = {
     "Track your brand visibility, positioning, and sentiment across AI search platforms like ChatGPT, Claude, and Perplexity. The Google Search Console for AI.",
   url: baseUrl,
   ogImage: `${baseUrl}/og-image.svg`,
-  logo: `${baseUrl}/favicon.svg`,
+  logo: `${baseUrl}/icon.svg`,
   twitterHandle: "@searchlensai", // Update with your actual Twitter handle
   keywords: [
     "AI search analytics",
@@ -63,7 +63,13 @@ export function constructMetadata({
   title = siteConfig.title,
   description = siteConfig.description,
   image = siteConfig.ogImage,
-  icons = "/favicon.ico",
+  icons = {
+    icon: [
+      { url: "/icon.svg", type: "image/svg+xml" },
+      { url: "/favicon.svg", type: "image/svg+xml" }
+    ],
+    apple: "/icon.svg",
+  },
   noIndex = false,
   keywords,
   canonicalUrl,
@@ -75,7 +81,7 @@ export function constructMetadata({
   title?: string;
   description?: string;
   image?: string;
-  icons?: string;
+  icons?: any;
   noIndex?: boolean;
   keywords?: string[];
   canonicalUrl?: string;
