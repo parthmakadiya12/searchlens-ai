@@ -5,8 +5,14 @@ nixPkgs = ["nodejs_20", "openssl"]
 cmds = ["npm ci"]
 
 [phases.build]
-cmds = ["npx prisma generate", "npm run build"]
+# Build Next.js only if not a worker service
+# Set RAILWAY_SERVICE_NAME in Railway dashboard to differentiate services
+cmds = [
+  "npx prisma generate",
+  "if [ \"$RAILWAY_SERVICE_NAME\" != \"worker\" ]; then npm run build; fi"
+]
 dependsOn = ["install"]
 
 [start]
-cmd = "npx prisma migrate deploy && npm start"
+# Start appropriate service based on RAILWAY_SERVICE_NAME
+cmd = "npx prisma migrate deploy && if [ \"$RAILWAY_SERVICE_NAME\" = \"worker\" ]; then npm run worker; else npm start; fi"

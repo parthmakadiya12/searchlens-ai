@@ -1,0 +1,5 @@
+# Don't upload these to Railway
+.next
+node_modules
+.env.local
+.git

@@ -2,10 +2,24 @@ import { Metadata } from "next";
 
 // For production builds on Railway, always use the production URL
 // For local development, allow override via NEXT_PUBLIC_APP_URL
-export const baseUrl =
-  process.env.NODE_ENV === "production"
-    ? "https://searchlens.tech"
-    : process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
+const getBaseUrl = (): string => {
+  const nodeEnv = process.env.NODE_ENV;
+  const publicUrl = process.env.NEXT_PUBLIC_APP_URL;
+
+  console.log(`[SEO Config Init] NODE_ENV="${nodeEnv}", NEXT_PUBLIC_APP_URL="${publicUrl}"`);
+
+  if (nodeEnv === "production") {
+    console.log(`[SEO Config Init] Using production URL: https://searchlens.tech`);
+    return "https://searchlens.tech";
+  }
+
+  const url = publicUrl || "http://localhost:3000";
+  console.log(`[SEO Config Init] Using development URL: ${url}`);
+  return url;
+};
+
+export const baseUrl = getBaseUrl();
+console.log(`[SEO Config] Final baseUrl: "${baseUrl}"`);
 
 export const siteConfig = {
   name: "SearchLens AI",
