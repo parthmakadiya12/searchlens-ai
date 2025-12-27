@@ -2,10 +2,11 @@
 
 import { useEffect, useState } from 'react';
 import { useSession } from 'next-auth/react';
-import { User, Mail, Shield, Calendar, Building, Eye, EyeOff } from 'lucide-react';
+import { User, Mail, Shield, Calendar, Building, Eye, EyeOff, CreditCard, Clock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import Link from 'next/link';
 
 interface UserProfile {
   id: string;
@@ -16,6 +17,11 @@ interface UserProfile {
   createdAt: string;
   organization: {
     name: string;
+    subscriptionTier: string;
+    subscriptionStatus: string;
+    trialStartedAt: string | null;
+    trialEndsAt: string | null;
+    currentPeriodEnd: string | null;
   };
 }
 
@@ -195,6 +201,86 @@ export default function ProfilePage() {
               <span className="font-medium text-gray-900">
                 {new Date(profile.createdAt).toLocaleDateString()}
               </span>
+            </div>
+          </div>
+        </div>
+
+        {/* Subscription Details */}
+        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 mb-6">
+          <h2 className="text-xl font-semibold text-gray-900 mb-4 flex items-center gap-2">
+            <CreditCard className="h-6 w-6" />
+            Subscription & Billing
+          </h2>
+          <div className="space-y-4">
+            {/* Current Plan */}
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3 text-sm">
+                <span className="text-gray-600">Current Plan:</span>
+                <span className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-medium ${
+                  profile.organization.subscriptionTier === 'TRIAL'
+                    ? 'bg-blue-100 text-blue-800'
+                    : 'bg-green-100 text-green-800'
+                }`}>
+                  {profile.organization.subscriptionTier === 'TRIAL' ? 'Trial' : 'Starter Plan'}
+                </span>
+              </div>
+            </div>
+
+            {/* Subscription Status */}
+            <div className="flex items-center gap-3 text-sm">
+              <span className="text-gray-600">Status:</span>
+              <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                profile.organization.subscriptionStatus === 'ACTIVE'
+                  ? 'bg-green-100 text-green-800'
+                  : profile.organization.subscriptionStatus === 'TRIAL'
+                  ? 'bg-blue-100 text-blue-800'
+                  : profile.organization.subscriptionStatus === 'PAST_DUE'
+                  ? 'bg-yellow-100 text-yellow-800'
+                  : 'bg-red-100 text-red-800'
+              }`}>
+                {profile.organization.subscriptionStatus.replace('_', ' ')}
+              </span>
+            </div>
+
+            {/* Trial End Date or Next Billing Date */}
+            {profile.organization.subscriptionStatus === 'TRIAL' && profile.organization.trialEndsAt && (
+              <div className="flex items-center gap-3 text-sm">
+                <Clock className="h-5 w-5 text-gray-400" />
+                <span className="text-gray-600">Trial ends:</span>
+                <span className="font-medium text-gray-900">
+                  {new Date(profile.organization.trialEndsAt).toLocaleDateString()}
+                </span>
+                <span className="text-sm text-gray-500">
+                  ({Math.ceil((new Date(profile.organization.trialEndsAt).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24))} days left)
+                </span>
+              </div>
+            )}
+
+            {profile.organization.subscriptionStatus === 'ACTIVE' && profile.organization.currentPeriodEnd && (
+              <div className="flex items-center gap-3 text-sm">
+                <Calendar className="h-5 w-5 text-gray-400" />
+                <span className="text-gray-600">Next billing date:</span>
+                <span className="font-medium text-gray-900">
+                  {new Date(profile.organization.currentPeriodEnd).toLocaleDateString()}
+                </span>
+              </div>
+            )}
+
+            {/* Action Buttons */}
+            <div className="flex gap-3 pt-2">
+              {profile.organization.subscriptionStatus === 'TRIAL' ? (
+                <Link href="/dashboard/upgrade">
+                  <Button className="bg-blue-600 hover:bg-blue-700">
+                    Upgrade to Starter Plan
+                  </Button>
+                </Link>
+              ) : (
+                <Link href="/dashboard/billing">
+                  <Button variant="outline">
+                    Manage Billing
+                  </Button>
+                </Link>
+              )}
             </div>
           </div>
         </div>

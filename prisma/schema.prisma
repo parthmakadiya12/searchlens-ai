@@ -33,6 +33,7 @@ model Organization {
   users         User[]
   projects      Project[]
   apiKeys       ApiKey[]
+  invitations   Invitation[]
 
   @@index([slug])
   @@index([subscriptionStatus])
@@ -256,4 +257,24 @@ model CompetitorMention {
 
   @@index([resultId])
   @@index([competitorId])
+}
+
+// Team invitations
+model Invitation {
+  id            String    @id @default(cuid())
+  orgId         String
+  email         String
+  role          UserRole  @default(MEMBER)
+  token         String    @unique
+  expiresAt     DateTime
+  acceptedAt    DateTime?
+  invitedBy     String    // User ID who sent the invitation
+  createdAt     DateTime  @default(now())
+
+  organization  Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+  @@unique([orgId, email]) // Prevent duplicate invitations to same email in same org
+  @@index([token])
+  @@index([email])
+  @@index([orgId])
 }

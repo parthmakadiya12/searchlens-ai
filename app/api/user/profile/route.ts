@@ -28,6 +28,11 @@ export async function GET(req: NextRequest) {
         organization: {
           select: {
             name: true,
+            subscriptionTier: true,
+            subscriptionStatus: true,
+            trialStartedAt: true,
+            trialEndsAt: true,
+            currentPeriodEnd: true,
           },
         },
       },
@@ -81,6 +86,11 @@ export async function PATCH(req: NextRequest) {
         organization: {
           select: {
             name: true,
+            subscriptionTier: true,
+            subscriptionStatus: true,
+            trialStartedAt: true,
+            trialEndsAt: true,
+            currentPeriodEnd: true,
           },
         },
       },
