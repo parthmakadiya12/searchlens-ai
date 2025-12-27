@@ -5,6 +5,7 @@ This guide will walk you through setting up Stripe payments for your EchoLens AI
 ## Overview
 
 The platform includes:
+
 - **30-day free trial** for all new signups
 - **Trial expiration** with automatic feature blocking
 - **Stripe checkout** for subscription payments
@@ -37,11 +38,13 @@ STRIPE_SECRET_KEY="sk_test_..."
 1. Go to [Products](https://dashboard.stripe.com/products) in your Stripe Dashboard
 2. Click "Add product"
 3. Fill in:
-   - **Name**: "EchoLens AI - Starter Plan"
+
+   - **Name**: "SearchLens AI - Starter Plan"
    - **Description**: "Full access to all features"
    - **Pricing model**: Select "Recurring"
 
 4. Create **Monthly price**:
+
    - **Price**: $49
    - **Billing period**: Monthly
    - Click "Add price"
@@ -49,6 +52,7 @@ STRIPE_SECRET_KEY="sk_test_..."
 
 5. Click "Add another price" for the same product
 6. Create **Yearly price**:
+
    - **Price**: $490 (17% discount)
    - **Billing period**: Yearly
    - Click "Add price"
@@ -93,16 +97,19 @@ Webhooks allow Stripe to notify your application when subscription events occur 
 ### For Local Development:
 
 1. Install [Stripe CLI](https://stripe.com/docs/stripe-cli):
+
    ```bash
    brew install stripe/stripe-cli/stripe
    ```
 
 2. Login to Stripe CLI:
+
    ```bash
    stripe login
    ```
 
 3. Forward webhooks to your local server:
+
    ```bash
    stripe listen --forward-to localhost:3000/api/billing/webhook
    ```
@@ -139,10 +146,12 @@ Create `vercel.json` in your project root:
 
 ```json
 {
-  "crons": [{
-    "path": "/api/cron/trial-reminders",
-    "schedule": "0 10 * * *"
-  }]
+  "crons": [
+    {
+      "path": "/api/cron/trial-reminders",
+      "schedule": "0 10 * * *"
+    }
+  ]
 }
 ```
 
@@ -157,11 +166,13 @@ Use a service like [cron-job.org](https://cron-job.org) or [EasyCron](https://ww
 3. Add an `Authorization` header: `Bearer YOUR_CRON_SECRET`
 
 Generate a cron secret:
+
 ```bash
 openssl rand -base64 32
 ```
 
 Add to `.env`:
+
 ```env
 CRON_SECRET="your-generated-secret"
 ```
@@ -189,6 +200,7 @@ CRON_SECRET="your-generated-secret"
 ### Test Trial Expiration:
 
 1. Manually update a test organization's `trialEndsAt` to yesterday:
+
    ```sql
    UPDATE "Organization"
    SET "trialEndsAt" = NOW() - INTERVAL '1 day'
@@ -219,6 +231,7 @@ Enable Stripe Customer Portal for self-service subscription management:
    - View invoices
 
 Customers can access this via the billing management route we created:
+
 ```
 POST /api/billing/portal
 ```
@@ -248,6 +261,7 @@ MAILTRAP_FROM_EMAIL="noreply@yourdomain.com"
 ## Pricing Customization
 
 To change pricing, update the values in:
+
 - Stripe Dashboard (create new prices)
 - `/lib/stripe.ts` (update `STRIPE_PLANS` object)
 - `/app/dashboard/upgrade/page.tsx` (update UI display prices)
@@ -275,17 +289,20 @@ To change when reminder emails are sent:
 ## Troubleshooting
 
 ### Webhooks not working:
+
 - Check that `STRIPE_WEBHOOK_SECRET` is set correctly
 - Verify webhook endpoint is publicly accessible
 - Check application logs for webhook errors
 - Test webhook with Stripe CLI: `stripe trigger checkout.session.completed`
 
 ### Trial not expiring:
+
 - Verify `trialEndsAt` is set in database
 - Check middleware is protecting routes correctly
 - Ensure user session includes `subscriptionStatus` and `trialEndsAt`
 
 ### Emails not sending:
+
 - Verify Mailtrap credentials are correct
 - Check that cron job is running
 - Test manually: `curl -X GET https://yourdomain.com/api/cron/trial-reminders -H "Authorization: Bearer YOUR_CRON_SECRET"`
@@ -293,6 +310,7 @@ To change when reminder emails are sent:
 ## Support
 
 For Stripe-specific issues, consult:
+
 - [Stripe Documentation](https://stripe.com/docs)
 - [Stripe Support](https://support.stripe.com)
 

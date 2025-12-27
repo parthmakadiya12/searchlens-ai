@@ -40,30 +40,34 @@ export async function POST(req: Request) {
       case 'customer.subscription.created':
       case 'customer.subscription.updated': {
         const subscription = event.data.object as Stripe.Subscription;
+        console.log(`[Webhook] Processing ${event.type}, subscription: ${subscription.id}, cancel_at_period_end: ${subscription.cancel_at_period_end}`);
         await handleSubscriptionUpdate(subscription);
         break;
       }
 
       case 'customer.subscription.deleted': {
         const subscription = event.data.object as Stripe.Subscription;
+        console.log(`[Webhook] Processing customer.subscription.deleted, subscription: ${subscription.id}`);
         await handleSubscriptionDeleted(subscription);
         break;
       }
 
       case 'invoice.payment_succeeded': {
         const invoice = event.data.object as Stripe.Invoice;
+        console.log(`[Webhook] Processing invoice.payment_succeeded`);
         await handleInvoicePaymentSucceeded(invoice);
         break;
       }
 
       case 'invoice.payment_failed': {
         const invoice = event.data.object as Stripe.Invoice;
+        console.log(`[Webhook] Processing invoice.payment_failed`);
         await handleInvoicePaymentFailed(invoice);
         break;
       }
 
       default:
-        console.log(`Unhandled event type: ${event.type}`);
+        console.log(`[Webhook] Unhandled event type: ${event.type}`);
     }
 
     return NextResponse.json({ received: true });
@@ -117,12 +121,19 @@ async function handleSubscriptionUpdate(subscription: Stripe.Subscription) {
   }
 
   const status = subscription.status;
+  const cancelAtPeriodEnd = subscription.cancel_at_period_end;
+  const cancelAt = subscription.cancel_at; // Unix timestamp when subscription will be cancelled
   let subscriptionStatus: 'ACTIVE' | 'CANCELLED' | 'PAST_DUE' | 'EXPIRED' | 'TRIAL' = 'TRIAL';
 
-  if (status === 'active') {
+  // Handle graceful cancellation (cancel at period end OR cancel_at is set)
+  if (status === 'active' && (cancelAtPeriodEnd || cancelAt)) {
+    // User cancelled but still has access until currentPeriodEnd or cancel_at date
+    subscriptionStatus = 'CANCELLED';
+    console.log(`Subscription set to cancel at ${cancelAt ? new Date(cancelAt * 1000).toISOString() : 'period end'} for organization: ${organization.id}`);
+  } else if (status === 'active') {
     subscriptionStatus = 'ACTIVE';
   } else if (status === 'canceled' || status === 'unpaid') {
-    subscriptionStatus = 'CANCELLED';
+    subscriptionStatus = 'EXPIRED';
   } else if (status === 'past_due') {
     subscriptionStatus = 'PAST_DUE';
   }
@@ -135,12 +146,12 @@ async function handleSubscriptionUpdate(subscription: Stripe.Subscription) {
       stripeSubscriptionId: subscription.id,
       stripePriceId: subscription.items.data[0].price.id,
       subscriptionStatus,
-      subscriptionTier: subscriptionStatus === 'ACTIVE' ? 'STARTER' : organization.subscriptionTier,
+      subscriptionTier: (subscriptionStatus === 'ACTIVE' || subscriptionStatus === 'CANCELLED') ? 'STARTER' : organization.subscriptionTier,
       currentPeriodEnd: currentPeriodEnd ? new Date(currentPeriodEnd * 1000) : null,
     },
   });
 
-  console.log(`Subscription updated for organization: ${organization.id}, status: ${subscriptionStatus}`);
+  console.log(`Subscription updated for organization: ${organization.id}, status: ${subscriptionStatus}, cancel_at_period_end: ${cancelAtPeriodEnd}`);
 }
 
 async function handleSubscriptionDeleted(subscription: Stripe.Subscription) {

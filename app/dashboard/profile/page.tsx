@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { useSession } from 'next-auth/react';
 import { User, Mail, Shield, Calendar, Building, Eye, EyeOff, CreditCard, Clock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -40,17 +40,21 @@ export default function ProfilePage() {
   const [showCurrentPassword, setShowCurrentPassword] = useState(false);
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const hasFetchedRef = useRef(false);
 
   useEffect(() => {
-    if (session?.user) {
+    if (session?.user && !hasFetchedRef.current) {
+      hasFetchedRef.current = true;
       fetchProfile();
     }
-  }, [session]);
+  }, [session?.user]);
 
   const fetchProfile = async () => {
     try {
       setLoading(true);
-      const response = await fetch('/api/user/profile');
+      const response = await fetch('/api/user/profile', {
+        cache: 'no-store', // Force fresh data
+      });
       const data = await response.json();
       setProfile(data.user);
       setFormData({ ...formData, name: data.user.name || '' });
@@ -234,11 +238,15 @@ export default function ProfilePage() {
                   ? 'bg-green-100 text-green-800'
                   : profile.organization.subscriptionStatus === 'TRIAL'
                   ? 'bg-blue-100 text-blue-800'
+                  : profile.organization.subscriptionStatus === 'CANCELLED'
+                  ? 'bg-orange-100 text-orange-800'
                   : profile.organization.subscriptionStatus === 'PAST_DUE'
                   ? 'bg-yellow-100 text-yellow-800'
                   : 'bg-red-100 text-red-800'
               }`}>
-                {profile.organization.subscriptionStatus.replace('_', ' ')}
+                {profile.organization.subscriptionStatus === 'CANCELLED'
+                  ? 'Cancels at period end'
+                  : profile.organization.subscriptionStatus.replace('_', ' ')}
               </span>
             </div>
 
@@ -266,12 +274,37 @@ export default function ProfilePage() {
               </div>
             )}
 
+            {/* Cancellation Notice */}
+            {profile.organization.subscriptionStatus === 'CANCELLED' && profile.organization.currentPeriodEnd && (
+              <div className="p-3 bg-orange-50 border border-orange-200 rounded-lg">
+                <div className="flex items-start gap-2">
+                  <Calendar className="h-5 w-5 text-orange-600 mt-0.5" />
+                  <div className="flex-1">
+                    <p className="text-sm font-medium text-orange-900">
+                      Subscription Cancelled
+                    </p>
+                    <p className="text-sm text-orange-700 mt-1">
+                      Your subscription will end on{' '}
+                      <strong>{new Date(profile.organization.currentPeriodEnd).toLocaleDateString()}</strong>.
+                      You&apos;ll continue to have access until then.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            )}
+
             {/* Action Buttons */}
             <div className="flex gap-3 pt-2">
               {profile.organization.subscriptionStatus === 'TRIAL' ? (
                 <Link href="/dashboard/upgrade">
                   <Button className="bg-blue-600 hover:bg-blue-700">
                     Upgrade to Starter Plan
+                  </Button>
+                </Link>
+              ) : profile.organization.subscriptionStatus === 'CANCELLED' ? (
+                <Link href="/dashboard/billing">
+                  <Button className="bg-green-600 hover:bg-green-700">
+                    Reactivate Subscription
                   </Button>
                 </Link>
               ) : (

@@ -95,3 +95,32 @@ export async function markExpiredTrials(): Promise<void> {
     throw error;
   }
 }
+
+/**
+ * Mark cancelled subscriptions as EXPIRED when their period ends
+ * This should be run daily via a cron job or background worker
+ */
+export async function expireCancelledSubscriptions(): Promise<void> {
+  const now = new Date();
+
+  try {
+    const result = await prisma.organization.updateMany({
+      where: {
+        subscriptionStatus: 'CANCELLED',
+        currentPeriodEnd: {
+          lt: now,
+        },
+      },
+      data: {
+        subscriptionStatus: 'EXPIRED',
+        subscriptionTier: 'TRIAL',
+        currentPeriodEnd: null,
+      },
+    });
+
+    console.log(`Expired ${result.count} cancelled subscriptions that reached period end`);
+  } catch (error) {
+    console.error('Error expiring cancelled subscriptions:', error);
+    throw error;
+  }
+}

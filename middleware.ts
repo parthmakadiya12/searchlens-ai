@@ -28,6 +28,13 @@ export default auth((req) => {
     }
   }
 
+  // Check if subscription is cancelled - allow access until period ends
+  if (user?.subscriptionStatus === 'CANCELLED') {
+    // User cancelled but may still have access until currentPeriodEnd
+    // This will be checked by the cron job and updated to EXPIRED when period ends
+    // For now, allow access since they paid for this period
+  }
+
   // Check if subscription is expired or past due
   if (user?.subscriptionStatus === 'EXPIRED' || user?.subscriptionStatus === 'PAST_DUE') {
     if (!req.nextUrl.pathname.startsWith('/dashboard/upgrade')) {
