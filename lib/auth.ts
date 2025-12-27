@@ -10,6 +10,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
   },
   pages: {
     signIn: "/login",
+    error: "/login",
   },
   providers: [
     CredentialsProvider({
@@ -54,11 +55,22 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
           orgName: user.organization.name,
           orgSlug: user.organization.slug,
           subscriptionTier: user.organization.subscriptionTier,
+          emailVerified: user.emailVerified,
         };
       },
     }),
   ],
   callbacks: {
+    async signIn({ user }) {
+      // Check if email is verified
+      // Type assertion since we know we added emailVerified in authorize
+      const userWithEmail = user as typeof user & { emailVerified?: boolean };
+      if (userWithEmail.emailVerified === false) {
+        // Prevent sign in - this will trigger the error page
+        return "/login?error=EmailNotVerified";
+      }
+      return true;
+    },
     async jwt({ token, user }) {
       if (user) {
         token.id = user.id;
